@@ -4,7 +4,7 @@ This guide describes how to set up your local development environment for the **
 
 ## Prerequisites
 
-- **Python**: Version 3.10 or higher.
+- **Python**: Version 3.12 or higher (the pinned packages do not install on 3.10 or 3.11).
 - **Git**: Installed and configured.
 
 ## Setting Up Virtual Environment
