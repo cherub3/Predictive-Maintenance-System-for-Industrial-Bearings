@@ -9,15 +9,15 @@
 
 ## Artifacts Produced
 
-- [✓] `rul_labels.parquet` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\data\processed\rul_labels.parquet (244,736 bytes)
-- [✓] `training_dataset.parquet` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\data\processed\training_dataset.parquet (2,370,951 bytes)
-- [✓] `fold_assignments.parquet` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\data\processed\splits\fold_assignments.parquet (91,104 bytes)
-- [✓] `dataset_manifest.json` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\dataset_manifest.json (6,032 bytes)
-- [✓] `label_dictionary.json` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\label_dictionary.json (3,444 bytes)
-- [✓] `phase5_dataset_contract.yaml` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\phase5_dataset_contract.yaml (4,444 bytes)
-- [✓] `leakage_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\leakage_report.md (3,759 bytes)
-- [✓] `split_summary.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\split_summary.md (2,947 bytes)
-- [✓] `validation_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\validation_report.md (2,110 bytes)
+- [✓] `rul_labels.parquet` — `data/processed/rul_labels.parquet` (244,736 bytes)
+- [✓] `training_dataset.parquet` — `data/processed/training_dataset.parquet` (2,370,951 bytes)
+- [✓] `fold_assignments.parquet` — `data/processed/splits/fold_assignments.parquet` (91,104 bytes)
+- [✓] `dataset_manifest.json` — `reports/dataset_manifest.json` (6,032 bytes)
+- [✓] `label_dictionary.json` — `reports/label_dictionary.json` (3,444 bytes)
+- [✓] `phase5_dataset_contract.yaml` — `reports/phase5_dataset_contract.yaml` (4,444 bytes)
+- [✓] `leakage_report.md` — `reports/leakage_report.md` (3,759 bytes)
+- [✓] `split_summary.md` — `reports/split_summary.md` (2,947 bytes)
+- [✓] `validation_report.md` — `reports/validation_report.md` (2,110 bytes)
 
 ---
 

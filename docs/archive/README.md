@@ -2,11 +2,12 @@
 
 **These files are historical. Do not quote numbers from them.** They are kept unedited as a record of earlier stages. For current results, see the [project README](../../README.md) and the [project report](../../reports/RUL_project_report.pdf).
 
-## Bearing_RUL_Project_Final_Report.docx
+## Bearing_RUL_Project_Final_Report.docx (removed)
 
 - **Report date:** 30 July 2026 (file last modified 1 August 2026)
 - **Archived:** 20 December 2026, from `reports/`
-- **Why:** it mixes two stages of the project and contradicts itself, for example on the number of failed bearings (2 or 4) and the selected model (median or mean).
+- **Removed:** 20 December 2026
+- **Why:** superseded by [reports/RUL_project_report.pdf](../../reports/RUL_project_report.pdf). The July Word draft described the work inaccurately—it mixed two stages of the project and contradicted itself (for example on the number of failed bearings and the selected model)—and has been removed from the working tree.
 
 ### What changed since
 

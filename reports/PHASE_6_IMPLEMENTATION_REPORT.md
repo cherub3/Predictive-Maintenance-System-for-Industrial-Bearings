@@ -65,15 +65,15 @@
 
 ## Artifacts Generated
 
-- [✓] `model_predictions.parquet` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_predictions.parquet (151,032 bytes)
-- [✓] `fold_predictions_ED-008.parquet` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\fold_predictions_ED-008.parquet (1,113,332 bytes)
-- [✓] `phase6_model_contract.yaml` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\phase6_model_contract.yaml (3,649 bytes)
-- [✓] `evaluation_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\evaluation_report.md (41,886 bytes)
-- [✓] `model_selection_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_selection_report.md (3,926 bytes)
-- [✓] `feature_importance_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\feature_importance_report.md (8,287 bytes)
-- [✓] `experiment_log.json` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\experiment_log.json (22,759 bytes)
-- [✓] `model_manifest.json` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_manifest.json (2,305 bytes)
-- [✓] `model_validation_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_validation_report.md (1,339 bytes)
+- [✓] `model_predictions.parquet` — `reports/model_predictions.parquet` (151,032 bytes)
+- [✓] `fold_predictions_ED-008.parquet` — `reports/fold_predictions_ED-008.parquet` (1,113,332 bytes)
+- [✓] `phase6_model_contract.yaml` — `reports/phase6_model_contract.yaml` (3,649 bytes)
+- [✓] `evaluation_report.md` — `reports/evaluation_report.md` (41,886 bytes)
+- [✓] `model_selection_report.md` — `reports/model_selection_report.md` (3,926 bytes)
+- [✓] `feature_importance_report.md` — `reports/feature_importance_report.md` (8,287 bytes)
+- [✓] `experiment_log.json` — `reports/experiment_log.json` (22,759 bytes)
+- [✓] `model_manifest.json` — `reports/model_manifest.json` (2,305 bytes)
+- [✓] `model_validation_report.md` — `reports/model_validation_report.md` (1,339 bytes)
 
 ---
 
