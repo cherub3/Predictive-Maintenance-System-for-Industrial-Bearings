@@ -256,10 +256,11 @@ def generate_model_selection_report(
     model_dev = config["model_dev"]
     evaluations = evaluation_result.model_evaluations
     lines = [
-        "# Phase 6 — Model Selection Report (ED-007)",
+        "# Phase 6 — Model Selection Report (ED-008)",
         "",
-        "Rules: `docs/preregistration/ED-007.md`, fixed and approved before this run. "
-        "They were written with the models' earlier results known, so this is not a blind test.",
+        "Candidates: `docs/preregistration/ED-008.md`. Gates: `docs/preregistration/ED-007.md`, unchanged. "
+        "Both were fixed and approved before this run, but with earlier results on the same bearings known, "
+        "so this is not a blind test.",
         "",
         "## Scores by rig run",
         "",

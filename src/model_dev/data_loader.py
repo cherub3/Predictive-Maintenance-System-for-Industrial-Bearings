@@ -6,11 +6,26 @@ verbatim and only re-checks (never re-derives) unit-disjointness as a
 defensive guard against upstream drift.
 """
 
+import hashlib
 import logging
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 import pandas as pd
+
+
+def verify_input_checksums(config: Dict[str, Any], project_root: Path, logger: logging.Logger) -> None:
+    """Stop unless the Phase 5 files are the ones pre-registered in ED-008.
+
+    Raises:
+        ValueError: If a file's SHA-256 differs from `model_dev.ed008.sha256`.
+    """
+    paths = config["rul_target"]["output_paths"]
+    for key, expected in config["model_dev"]["ed008"]["sha256"].items():
+        actual = hashlib.sha256((project_root / paths[key]).read_bytes()).hexdigest()
+        if actual != expected:
+            raise ValueError(f"{paths[key]} does not match ED-008: expected SHA-256 {expected}, got {actual}")
+        logger.info("ED-008 checksum verified: %s", paths[key])
 
 
 def load_training_dataset(config: Dict[str, Any], project_root: Path, logger: logging.Logger) -> pd.DataFrame:

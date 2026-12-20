@@ -103,7 +103,8 @@ def search_hyperparameters(
     """
     model_dev_cfg = config.get("model_dev", {})
     hp_cfg = model_dev_cfg.get("hyperparameter_search", {})
-    default_params = model_dev_cfg.get("model_params", {}).get(model_name, {})
+    ed008_candidates = model_dev_cfg.get("ed008", {}).get("candidates", {})
+    default_params = ed008_candidates.get(model_name) or model_dev_cfg.get("model_params", {}).get(model_name, {})
 
     if not hp_cfg.get("enabled", False):
         return HyperparameterSearchRecord(

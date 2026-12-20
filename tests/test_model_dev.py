@@ -16,6 +16,7 @@ Tests cover:
 - SHAP governance (tree-model-only scope; structural absence from model_selection)
 """
 
+import hashlib
 import pickle
 from pathlib import Path
 from typing import Dict
@@ -38,7 +39,7 @@ from src.model_dev.contract_loader import (
     validate_phase5_contract,
 )
 from src.model_dev.cross_validation import CANDIDATE_ORDER, FoldResult, run_lobo_cv
-from src.model_dev.data_loader import assert_unit_disjoint, get_fold_bearings
+from src.model_dev.data_loader import assert_unit_disjoint, get_fold_bearings, verify_input_checksums
 from src.model_dev.evaluation import ModelEvaluation, ModelFoldMetrics, EvaluationResult, evaluate_cv_results
 from src.model_dev.experiment_tracker import compute_config_fingerprint, generate_experiment_id, save_experiment_log
 from src.model_dev.contract_generator import build_phase7_contract
@@ -47,11 +48,12 @@ from src.model_dev.model_registry import compute_model_fingerprint, register_mod
 from src.model_dev.model_selection import (
     apply_promotion_criteria,
     generate_model_selection_report,
+    refit_best_model,
     score_by_run,
     select_best_model,
 )
 from src.model_dev.model_trainer import train_candidate
-from src.model_dev.prediction_generator import generate_predictions
+from src.model_dev.prediction_generator import generate_all_fold_predictions, generate_predictions
 from src.model_dev.preprocessing import fit_train_preprocessor, prepare_fold_matrices, transform_features
 from src.model_dev.shap_analysis import compute_shap_for_model
 
@@ -390,7 +392,7 @@ class TestCrossValidation:
     def test_model_progression_order(self, signal_dataset, small_model_dev_config, logger):
         fold_assignments = _make_synthetic_fold_assignments(signal_dataset)
         cv_results = run_lobo_cv(signal_dataset, fold_assignments, FEATURES, small_model_dev_config, logger)
-        assert cv_results.model_order == ["mean", "median", "linear", "random_forest", "xgboost"]
+        assert cv_results.model_order == ["mean", "median", "linear", "random_forest", "xgboost", "gbr_q", "xgboost_q"]
 
     def test_folds_are_unit_disjoint(self, signal_dataset, small_model_dev_config, logger):
         fold_assignments = _make_synthetic_fold_assignments(signal_dataset)
@@ -458,6 +460,90 @@ class TestModelTrainer:
 # ──────────────────────────────────────────────────────────────────────────────
 # Evaluation
 # ──────────────────────────────────────────────────────────────────────────────
+
+class TestQuantileCandidates:
+    """ED-008 candidates (docs/preregistration/ED-008.md), on synthetic data only."""
+
+    NAMES = ["gbr_q", "xgboost_q"]
+
+    def test_settings_match_the_preregistration(self, base_config):
+        model_dev = base_config["model_dev"]
+        assert model_dev["ed008"]["candidates"] == {
+            "gbr_q": {
+                "loss": "quantile", "alpha": 0.2, "n_estimators": 200, "max_depth": 4,
+                "learning_rate": 0.05, "subsample": 0.8, "max_features": 0.8,
+            },
+            # identical to the current XGBoost apart from the loss
+            "xgboost_q": {
+                **model_dev["model_params"]["xgboost"],
+                "objective": "reg:quantileerror", "quantile_alpha": 0.2,
+            },
+        }
+
+    @pytest.mark.parametrize("name", NAMES)
+    def test_predicts_lower_than_squared_error_on_skewed_data(self, base_config, name):
+        rng = np.random.default_rng(0)
+        X = rng.uniform(size=(2000, 3))
+        y = 100 * X[:, 0] + rng.exponential(scale=100, size=2000)
+        model_dev = base_config["model_dev"]
+        quantile = train_candidate(name, X, y, model_dev["ed008"]["candidates"][name], seed=42).predict(X)
+        squared = train_candidate("xgboost", X, y, model_dev["model_params"]["xgboost"], seed=42).predict(X)
+        assert quantile.mean() < squared.mean()
+        assert np.mean(quantile > y) == pytest.approx(0.2, abs=0.05)
+
+    @pytest.mark.parametrize("name, objective, quantile", [
+        ("gbr_q", {"loss": "quantile"}, "alpha"),
+        ("xgboost_q", {"objective": "reg:quantileerror"}, "quantile_alpha"),
+    ])
+    def test_loss_and_quantile_are_read_from_config(
+        self, signal_dataset, small_model_dev_config, logger, name, objective, quantile
+    ):
+        settings = {**objective, quantile: 0.35, "n_estimators": 7}
+        small_model_dev_config["model_dev"]["ed008"] = {"candidates": {name: settings}}
+        folds = _make_synthetic_fold_assignments(signal_dataset)
+        cv_results = run_lobo_cv(signal_dataset, folds, FEATURES, small_model_dev_config, logger)
+        for fold in cv_results.results[name].values():
+            used = fold.fitted_model.get_params()
+            assert {key: used[key] for key in settings} == settings
+            assert used["random_state"] == 42
+
+    @pytest.mark.parametrize("name", NAMES)
+    def test_negative_predictions_are_floored(self, signal_dataset, small_model_dev_config, logger, name):
+        shifted = signal_dataset.assign(rul_minutes=signal_dataset["rul_minutes"] - 1e6)
+        cv_results = run_lobo_cv(shifted, _make_synthetic_fold_assignments(shifted), FEATURES, small_model_dev_config, logger)
+        for fold in cv_results.results[name].values():
+            assert (fold.y_test_pred == 0).all()
+
+    @pytest.mark.parametrize("name", NAMES)
+    def test_can_be_refit_with_the_configured_settings(self, signal_dataset, small_model_dev_config, logger, name):
+        folds = _make_synthetic_fold_assignments(signal_dataset)
+        cv_results = run_lobo_cv(signal_dataset, folds, FEATURES, small_model_dev_config, logger)
+        model, preprocessor = refit_best_model(name, signal_dataset, FEATURES, cv_results, small_model_dev_config, logger)
+        assert len(model.predict(transform_features(signal_dataset, preprocessor))) == len(signal_dataset)
+        used = model.get_params()
+        for key, value in small_model_dev_config["model_dev"]["ed008"]["candidates"][name].items():
+            assert used[key] == value
+
+    def test_every_models_fold_predictions_are_kept(self, signal_dataset, small_model_dev_config, logger):
+        folds = _make_synthetic_fold_assignments(signal_dataset)
+        cv_results = run_lobo_cv(signal_dataset, folds, FEATURES, small_model_dev_config, logger)
+        predictions = generate_all_fold_predictions(cv_results, logger)
+        assert predictions.groupby("model").size().to_dict() == {m: len(signal_dataset) for m in cv_results.model_order}
+
+    def test_simplicity_order_is_the_preregistered_one(self):
+        assert CANDIDATE_ORDER == ["random_forest", "xgboost", "gbr_q", "xgboost_q"]
+
+    def test_checksums_must_match_before_running(self, tmp_path, logger):
+        (tmp_path / "a.parquet").write_bytes(b"pre-registered")
+        config = {
+            "rul_target": {"output_paths": {"training_dataset": "a.parquet"}},
+            "model_dev": {"ed008": {"sha256": {"training_dataset": hashlib.sha256(b"pre-registered").hexdigest()}}},
+        }
+        verify_input_checksums(config, tmp_path, logger)
+        (tmp_path / "a.parquet").write_bytes(b"changed")
+        with pytest.raises(ValueError, match="does not match ED-008"):
+            verify_input_checksums(config, tmp_path, logger)
+
 
 class TestEvaluation:
 
@@ -678,7 +764,8 @@ class TestExperimentTracker:
 
 class TestContractGenerator:
 
-    def test_contract_has_mandatory_n2_caveat(self, signal_dataset, small_model_dev_config, logger):
+    @pytest.mark.parametrize("selected_model", ["linear", "gbr_q", "xgboost_q"])
+    def test_contract_has_mandatory_n2_caveat(self, selected_model, signal_dataset, small_model_dev_config, logger):
         fold_assignments = _make_synthetic_fold_assignments(signal_dataset)
         cv_results = run_lobo_cv(signal_dataset, fold_assignments, FEATURES, small_model_dev_config, logger)
         evaluation_result = evaluate_cv_results(cv_results, small_model_dev_config, logger)
@@ -687,7 +774,7 @@ class TestContractGenerator:
 
         contract = build_phase7_contract(
             experiment_id="exp_test", config_fingerprint="fp", git_commit="abc123",
-            selected_model="linear",
+            selected_model=selected_model,
             registry_info={"refit_model_path": "models/x/refit_model.pkl", "model_path": "models/x/model.pkl", "refit_model_fingerprint": "fp1"},
             feature_columns=FEATURES, evaluation_result=evaluation_result, importance_result=importance_result,
             phase5_contract=_make_synthetic_contract(signal_dataset), config=small_model_dev_config, logger=logger,

@@ -371,6 +371,31 @@ model_dev:
       subsample: 0.8
       colsample_bytree: 0.8
 
+  # Quantile candidates pre-registered in docs/preregistration/ED-008.md.
+  # Do not change or tune these in response to results.
+  ed008:
+    # Stage 6 stops if its inputs are not the ones the pre-registration names.
+    sha256:
+      training_dataset: "2a58fb450aa5c518095ec05b22ff0b2188fe8e69faf99563e3d0cf3491f88bf9"
+      fold_assignments: "fbe44655fdc029bbe9389345a7d7e1e8362d97879345c56e702fd6984ec31a9f"
+    candidates:
+      gbr_q:
+        loss: quantile
+        alpha: 0.2
+        n_estimators: 200
+        max_depth: 4
+        learning_rate: 0.05
+        subsample: 0.8
+        max_features: 0.8
+      xgboost_q:
+        objective: "reg:quantileerror"
+        quantile_alpha: 0.2
+        n_estimators: 200
+        max_depth: 4
+        learning_rate: 0.05
+        subsample: 0.8
+        colsample_bytree: 0.8
+
   preprocessing:
     scaler: standard
     imputer: median
@@ -421,6 +446,7 @@ model_dev:
   output_paths:
     model_dir: "models"
     model_predictions: "reports/model_predictions.parquet"
+    fold_predictions: "reports/fold_predictions_ED-008.parquet"
     model_contract: "reports/phase6_model_contract.yaml"
     evaluation_report: "reports/evaluation_report.md"
     model_selection_report: "reports/model_selection_report.md"

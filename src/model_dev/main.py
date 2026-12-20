@@ -20,8 +20,13 @@ from src.logger import setup_logger
 
 from src.model_dev.contract_generator import build_phase7_contract, save_phase7_contract
 from src.model_dev.contract_loader import get_feature_columns, load_phase5_contract, validate_phase5_contract
-from src.model_dev.cross_validation import run_lobo_cv
-from src.model_dev.data_loader import assert_unit_disjoint, load_fold_assignments, load_training_dataset
+from src.model_dev.cross_validation import CANDIDATE_ORDER, run_lobo_cv
+from src.model_dev.data_loader import (
+    assert_unit_disjoint,
+    load_fold_assignments,
+    load_training_dataset,
+    verify_input_checksums,
+)
 from src.model_dev.evaluation import evaluate_cv_results, generate_evaluation_report, save_evaluation_report
 from src.model_dev.experiment_tracker import (
     build_experiment_record,
@@ -43,7 +48,7 @@ from src.model_dev.model_selection import (
     save_model_selection_report,
     select_best_model,
 )
-from src.model_dev.prediction_generator import generate_predictions, save_predictions
+from src.model_dev.prediction_generator import generate_all_fold_predictions, generate_predictions, save_predictions
 from src.model_dev.shap_analysis import compute_all_shap
 from src.model_dev.validation import generate_model_validation_report, run_model_validation, save_model_validation_report
 
@@ -56,6 +61,7 @@ def _resolve_output_paths(config: Dict[str, Any]) -> Dict[str, Path]:
     defaults = {
         "model_dir": "models",
         "model_predictions": "reports/model_predictions.parquet",
+        "fold_predictions": "reports/fold_predictions_ED-008.parquet",
         "model_contract": "reports/phase6_model_contract.yaml",
         "evaluation_report": "reports/evaluation_report.md",
         "model_selection_report": "reports/model_selection_report.md",
@@ -108,7 +114,7 @@ def _generate_implementation_report(
         "| data_loader | Load training dataset + fold assignments; re-assert unit-disjointness |",
         "| preprocessing | In-fold imputation + scaling (fit on train fold only) |",
         "| baseline_models | Mean, median, linear regression baselines |",
-        "| model_trainer | Random Forest, XGBoost candidate training |",
+        "| model_trainer | Random Forest, XGBoost and quantile (ED-008) candidate training |",
         "| hyperparameter_search | Optional within-train-unit-slice grid search (disabled by default) |",
         "| cross_validation | LOBO orchestration across all enabled models |",
         "| metrics | MAE, RMSE, R², near-failure MAE, signed error, late-prediction rate |",
@@ -272,6 +278,7 @@ def run_model_dev_pipeline() -> int:
         phase5_contract = load_phase5_contract(config, PROJECT_ROOT, logger)
 
         logger.info("Step 2: Loading Phase 5 training dataset + fold assignments")
+        verify_input_checksums(config, PROJECT_ROOT, logger)
         training_dataset = load_training_dataset(config, PROJECT_ROOT, logger)
         fold_assignments = load_fold_assignments(config, PROJECT_ROOT, logger)
 
@@ -290,6 +297,7 @@ def run_model_dev_pipeline() -> int:
         # ──────────────────────────────────────────────────────────────
         logger.info("Step 4: Running LOBO cross-validation")
         cv_results = run_lobo_cv(training_dataset, fold_assignments, feature_columns, config, logger)
+        save_predictions(generate_all_fold_predictions(cv_results, logger), output_paths["fold_predictions"], logger)
 
         # ──────────────────────────────────────────────────────────────
         # Step 5 — Evaluation
@@ -355,7 +363,7 @@ def run_model_dev_pipeline() -> int:
                 }
                 for fold_id, fr in cv_results.results[model_name].items()
             }
-            for model_name in cv_results.model_order if model_name in ("random_forest", "xgboost")
+            for model_name in cv_results.model_order if model_name in CANDIDATE_ORDER
         }
         evaluation_summary = {
             name: {"mean_mae": ev.mean_mae, "mae_spread": ev.mae_spread, "stability_ratio": ev.stability_ratio}
