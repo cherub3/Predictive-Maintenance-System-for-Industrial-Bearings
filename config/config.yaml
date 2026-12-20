@@ -397,31 +397,19 @@ model_dev:
     report_asymmetry: true
     top_n_residuals: 10                    # largest-residual inspection target (architecture §10.6)
 
-  # Operationalizes architecture §7b Model Promotion Criteria
+  # Promotion rules pre-registered in docs/preregistration/ED-007.md.
+  # Do not change these in response to results.
   promotion:
-    equivalence_margin_minutes: 30.0            # MAE delta below this = "not meaningfully different"
-    complexity_justification_multiplier: 1.5    # a more complex model must beat the margin by this factor
+    max_late_prediction_rate: 0.5        # G2: cap on the late-prediction rate, applied to every rig run
+    equivalence_margin_minutes: 30.0     # near-failure MAE within this of the best => prefer the simpler model
 
-  # Operationalizes architecture §10.5 Overfitting Policy
-  #
-  # NOTE: under Leave-One-Bearing-Out with four run-to-failure units, each fold
-  # trains on THREE bearings. A flexible learner can still fit so few trajectories
-  # closely, pushing train_mae and the train/test ratio down. The ratio is therefore a conservative diagnostic,
-  # not a discriminating gate, for this fold structure. The binding promotion
-  # constraint is the "beat both naive baselines on EVERY fold" rule (see
-  # model_selection.py) — a model that wins on one bearing but loses on the other
-  # is not promoted. Threshold raised from 0.3 to 0.85 ("train error not more than
-  # 15% better than test error") so the flag reflects the recalibrated policy; the
-  # gate is not the sole reason candidates are rejected. See ENGINEERING_DECISIONS.md.
+  # Reported as warnings only; not a promotion gate under ED-007.
   overfitting_policy:
     train_test_ratio_threshold: 0.85       # train_mae / test_mae below this => overfitting WARNING flag
 
-  # Operationalizes architecture §8.3 Best Model selection hierarchy
+  # Reported as a warning only; not a promotion gate under ED-007.
   selection:
-    metric: mae
-    must_beat_baselines: true
-    instability_ratio_threshold: 2.0       # max(fold_mae)/min(fold_mae) above this => unstable, deprioritized
-    tie_breaker: simpler_model
+    instability_ratio_threshold: 2.0       # max(fold_mae)/min(fold_mae) above this => flagged unstable
 
   refit_for_handoff:
     enabled: true

@@ -15,7 +15,7 @@ import pandas as pd
 from src.model_dev.contract_loader import ContractValidationResult
 from src.model_dev.cross_validation import CVResults
 from src.model_dev.evaluation import EvaluationResult
-from src.model_dev.model_selection import SelectionResult
+from src.model_dev.model_selection import FALLBACK_MODEL, SelectionResult
 
 
 @dataclass
@@ -115,41 +115,21 @@ def run_model_validation(
         detail=f"NaN predictions: {has_nan}, negative predictions: {has_negative}" if (has_nan or has_negative) else "All predictions are non-NaN and non-negative ✓",
     ))
 
-    # Rule: Selected model fails to beat naive baselines on either fold -> FATAL.
-    # Exempt when the selected model IS a baseline itself (architecture §7b demotion
-    # rule: if no candidate individually clears the promotion ladder, the honest,
-    # correctly-selected "best model" falls back to the baseline floor — comparing
-    # a baseline against itself is not a beat-baseline violation, it is the documented
-    # demotion-fallback outcome, architecture §7a Mean/Median-row failure scenario).
+    # Rule: the selected model must have passed every ED-007 gate, unless nothing was
+    # promoted and the fallback baseline was kept (a valid outcome) -> FATAL.
     selected_eval = evaluation_result.model_evaluations[selection_result.selected_model]
-    if selection_result.selected_model in ("mean", "median"):
-        checks.append(ValidationCheck(
-            name="selected_model_beats_baselines",
-            passed=True,
-            severity="FATAL",
-            detail=(
-                f"Selected model is itself the baseline '{selection_result.selected_model}' "
-                "(demotion-fallback outcome, resolved_by=demotion_fallback) — no non-baseline "
-                "candidate individually cleared the §7b promotion ladder on this dataset. "
-                "This is a documented, honest outcome, not a beat-baseline violation."
-            ),
-        ))
+    if selection_result.selected_model == FALLBACK_MODEL:
+        passed = not selection_result.hard_gate_survivors
+        detail = (
+            f"No candidate passed the ED-007 gates; fallback '{FALLBACK_MODEL}' kept ✓" if passed
+            else f"Fallback selected although candidates passed: {selection_result.hard_gate_survivors}"
+        )
     else:
-        baseline_failures = []
-        for baseline_name in ("mean", "median"):
-            baseline_eval = evaluation_result.model_evaluations.get(baseline_name)
-            if baseline_eval is None:
-                continue
-            for fold_id, fm in selected_eval.fold_metrics.items():
-                baseline_fm = baseline_eval.fold_metrics.get(fold_id)
-                if baseline_fm and fm.metrics.mae >= baseline_fm.metrics.mae:
-                    baseline_failures.append(f"{selection_result.selected_model} vs {baseline_name} on {fold_id}")
-        checks.append(ValidationCheck(
-            name="selected_model_beats_baselines",
-            passed=len(baseline_failures) == 0,
-            severity="FATAL",
-            detail=f"Failures: {baseline_failures}" if baseline_failures else f"{selection_result.selected_model} beats both naive baselines on every fold ✓",
-        ))
+        passed = selection_result.selected_model in selection_result.hard_gate_survivors
+        detail = f"{selection_result.selected_model} {'passed ✓' if passed else 'did not pass'} every ED-007 gate"
+    checks.append(ValidationCheck(
+        name="selected_model_passed_promotion_gates", passed=passed, severity="FATAL", detail=detail,
+    ))
 
     # Rule: Model contract schema != registered artifact -> FATAL
     contract_features = phase7_contract.get("prediction_schema", {}).get("input_features", [])

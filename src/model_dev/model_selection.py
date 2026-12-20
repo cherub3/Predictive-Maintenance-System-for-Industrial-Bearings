@@ -1,5 +1,5 @@
-"""Model Promotion Criteria (architecture §7b) and Best Model selection
-hierarchy (architecture §8.3), plus refit-for-handoff (architecture §8.4).
+"""Model promotion and selection under ED-007
+(docs/preregistration/ED-007.md), plus refit-for-handoff (architecture §8.4).
 
 This module NEVER imports `shap_analysis` and takes only an `EvaluationResult`
 (metrics) as input — SHAP outputs cannot reach model selection because there
@@ -8,7 +8,6 @@ governance, enforced structurally, not by convention).
 """
 
 import logging
-import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -25,26 +24,38 @@ from src.model_dev.preprocessing import FittedPreprocessor, fit_train_preprocess
 NON_BASELINE_CANDIDATES = ["linear"] + CANDIDATE_ORDER
 
 
+# ED-007 section 5: an unpromoted pipeline falls back to this model.
+FALLBACK_MODEL = "mean"
+
+
+@dataclass
+class RunScores:
+    """One model's scores on one independent rig run (ED-007 section 4)."""
+
+    near_failure_mae: float
+    late_prediction_rate: float
+    mae: float
+
+
 @dataclass
 class PromotionDecision:
-    """§7b promotion outcome for one model relative to its immediate ladder predecessor."""
+    """ED-007 outcome for one candidate: promotable only if every gate holds."""
 
     model_name: str
-    predecessor: Optional[str]
     promoted: bool
     reasons: List[str] = field(default_factory=list)
 
 
 @dataclass
 class PromotionLedger:
-    """All promotion decisions across the ladder (Mean -> Median -> Linear -> RF -> XGBoost)."""
+    """ED-007 decisions for every candidate."""
 
     decisions: Dict[str, PromotionDecision] = field(default_factory=dict)
 
 
 @dataclass
 class SelectionResult:
-    """Outcome of the §8.3 Best Model selection hierarchy."""
+    """The selected model and how it was reached."""
 
     selected_model: str
     hard_gate_survivors: List[str]
@@ -53,45 +64,38 @@ class SelectionResult:
     resolved_by: str
 
 
-def _fold_maes(model_eval: ModelEvaluation) -> Dict[str, float]:
-    return {fold_id: fm.metrics.mae for fold_id, fm in model_eval.fold_metrics.items()}
+def score_by_run(model_eval: ModelEvaluation) -> Dict[str, RunScores]:
+    """Average folds that test bearings from the same rig run, so each run counts once.
 
-
-def _fold_near_failure_maes(model_eval: ModelEvaluation) -> Dict[str, float]:
-    return {fold_id: fm.metrics.near_failure_mae for fold_id, fm in model_eval.fold_metrics.items()}
-
-
-def _is_overfit_flagged(model_eval: ModelEvaluation, threshold: float) -> bool:
-    """§10.5: flagged if train/test MAE ratio is below threshold on ANY fold.
-
-    A NaN ratio (test_mae == 0, i.e. a degenerate perfect-test fold) is treated as
-    flagged rather than silently ignored — `NaN < threshold` is False, so without
-    this guard a degenerate fold would escape the overfitting check entirely.
+    The run is the dataset part of the held-out unit id ("set1::bearing_3" -> "set1").
     """
+    folds_by_run: Dict[str, list] = {}
     for fm in model_eval.fold_metrics.values():
-        ratio = fm.metrics.overfitting_ratio
-        if math.isnan(ratio) or ratio < threshold:
-            return True
-    return False
+        folds_by_run.setdefault(fm.test_bearing.split("::")[0], []).append(fm.metrics)
+    return {
+        run: RunScores(
+            near_failure_mae=float(np.mean([m.near_failure_mae for m in folds])),
+            late_prediction_rate=float(np.mean([m.late_prediction_rate for m in folds])),
+            mae=float(np.mean([m.mae for m in folds])),
+        )
+        for run, folds in sorted(folds_by_run.items())
+    }
 
 
-def _is_stable(model_eval: ModelEvaluation, instability_threshold: float) -> bool:
-    return model_eval.stability_ratio <= instability_threshold
+def _average(scores: Dict[str, RunScores], metric: str) -> float:
+    return float(np.mean([getattr(s, metric) for s in scores.values()]))
 
 
 def apply_promotion_criteria(
     evaluation_result: EvaluationResult, config: Dict[str, Any], logger: logging.Logger
 ) -> PromotionLedger:
-    """Apply the 5-rule promotion gate (architecture §7b) at every rung of the ladder.
+    """Apply the three ED-007 gates to every candidate. All must hold.
 
-    Rules, ALL must hold for `promoted=True`:
-      1. Baseline exceeded on every fold (candidate MAE < predecessor MAE, per fold).
-      2. Improvement is meaningful (mean MAE improvement >= equivalence_margin_minutes).
-      3. Complexity justified (improvement >= margin * complexity_justification_multiplier,
-         OR the near-failure MAE improved — evidence the added complexity captures
-         degradation structure the simpler model missed).
-      4. No evidence of overfitting (§10.5 ratio check on every fold).
-      5. Reproducible (structural guarantee — deterministic seeded pipeline; always True).
+      G1. Near-failure MAE is lower than both `mean` and `median` in every run.
+      G2. Late-prediction rate is at most the cap in every run.
+      G3. Whole-life MAE, averaged over runs, is no higher than that of `mean`.
+
+    A missing (NaN) score fails its gate.
 
     Args:
         evaluation_result: Output of `evaluation.evaluate_cv_results`.
@@ -99,85 +103,41 @@ def apply_promotion_criteria(
         logger: Pipeline logger.
 
     Returns:
-        PromotionLedger with one PromotionDecision per non-floor rung.
+        PromotionLedger with one PromotionDecision per candidate.
     """
-    promotion_cfg = config.get("model_dev", {}).get("promotion", {})
-    overfitting_cfg = config.get("model_dev", {}).get("overfitting_policy", {})
-    margin = promotion_cfg.get("equivalence_margin_minutes", 30.0)
-    multiplier = promotion_cfg.get("complexity_justification_multiplier", 1.5)
-    overfit_threshold = overfitting_cfg.get("train_test_ratio_threshold", 0.3)
+    cap = config["model_dev"]["promotion"]["max_late_prediction_rate"]
+    evaluations = evaluation_result.model_evaluations
+    baselines = {name: score_by_run(evaluations[name]) for name in ("mean", "median")}
+    fallback_mae = _average(baselines[FALLBACK_MODEL], "mae")
 
     ledger = PromotionLedger()
-    order = evaluation_result.model_order
+    for name in NON_BASELINE_CANDIDATES:
+        if name not in evaluations:
+            continue
+        scores = score_by_run(evaluations[name])
 
-    for i in range(1, len(order)):
-        candidate_name = order[i]
-        predecessor_name = order[i - 1]
-        candidate = evaluation_result.model_evaluations[candidate_name]
-        predecessor = evaluation_result.model_evaluations[predecessor_name]
+        g1_failed = [
+            f"{run} vs {baseline}" for run, s in scores.items() for baseline, b in baselines.items()
+            if not s.near_failure_mae < b[run].near_failure_mae
+        ]
+        g2_failed = [
+            f"{run} ({s.late_prediction_rate:.1%})" for run, s in scores.items()
+            if not s.late_prediction_rate <= cap
+        ]
+        mae = _average(scores, "mae")
+        g3_passed = mae <= fallback_mae
 
-        reasons: List[str] = []
-        passed_all = True
-
-        # Rule 1: baseline exceeded on every fold
-        cand_maes = _fold_maes(candidate)
-        pred_maes = _fold_maes(predecessor)
-        common_folds = set(cand_maes) & set(pred_maes)
-        beats_both_folds = all(cand_maes[f] < pred_maes[f] for f in common_folds)
-        if beats_both_folds:
-            reasons.append(f"Rule 1 PASS: beats {predecessor_name} on all {len(common_folds)} fold(s)")
-        else:
-            reasons.append(f"Rule 1 FAIL: does not beat {predecessor_name} on every fold")
-            passed_all = False
-
-        # Rule 2: improvement is meaningful
-        mean_improvement = predecessor.mean_mae - candidate.mean_mae
-        meaningful = mean_improvement >= margin
-        if meaningful:
-            reasons.append(f"Rule 2 PASS: mean MAE improved by {mean_improvement:.2f} min (>= margin {margin})")
-        else:
-            reasons.append(f"Rule 2 FAIL: mean MAE improvement {mean_improvement:.2f} min < margin {margin}")
-            passed_all = False
-
-        # Rule 3: complexity justified
-        cand_nf = _fold_near_failure_maes(candidate)
-        pred_nf = _fold_near_failure_maes(predecessor)
-        common_nf_folds = set(cand_nf) & set(pred_nf)
-        near_failure_improvement = (
-            float(np.mean([pred_nf[f] - cand_nf[f] for f in common_nf_folds])) if common_nf_folds else float("nan")
-        )
-        complexity_justified = (mean_improvement >= margin * multiplier) or (near_failure_improvement > 0)
-        if complexity_justified:
-            reasons.append(
-                f"Rule 3 PASS: complexity justified (improvement={mean_improvement:.2f} min, "
-                f"near-failure improvement={near_failure_improvement:.2f} min)"
-            )
-        else:
-            reasons.append(
-                f"Rule 3 FAIL: complexity not justified (improvement={mean_improvement:.2f} min "
-                f"< margin*multiplier={margin * multiplier:.2f}, near-failure improvement="
-                f"{near_failure_improvement:.2f} min <= 0)"
-            )
-            passed_all = False
-
-        # Rule 4: no evidence of overfitting
-        overfit_flagged = _is_overfit_flagged(candidate, overfit_threshold)
-        if not overfit_flagged:
-            reasons.append(f"Rule 4 PASS: no overfitting flag (ratio threshold {overfit_threshold})")
-        else:
-            reasons.append(f"Rule 4 FAIL: overfitting flagged on at least one fold (ratio threshold {overfit_threshold})")
-            passed_all = False
-
-        # Rule 5: reproducible — structural guarantee (seeded, deterministic pipeline)
-        reasons.append("Rule 5 PASS: reproducible by construction (seeded, deterministic pipeline)")
-
-        ledger.decisions[candidate_name] = PromotionDecision(
-            model_name=candidate_name, predecessor=predecessor_name, promoted=passed_all, reasons=reasons
-        )
-        logger.info(
-            "Promotion decision [%s vs %s]: %s",
-            candidate_name, predecessor_name, "PROMOTED" if passed_all else "REJECTED",
-        )
+        reasons = [
+            "G1 FAIL: near-failure MAE not lower than the baseline: " + ", ".join(g1_failed) if g1_failed
+            else "G1 PASS: near-failure MAE lower than mean and median in every run",
+            f"G2 FAIL: late-prediction rate above {cap:.0%}: " + ", ".join(g2_failed) if g2_failed
+            else f"G2 PASS: late-prediction rate at most {cap:.0%} in every run",
+            f"G3 {'PASS' if g3_passed else 'FAIL'}: whole-life MAE {mae:,.2f} min vs "
+            f"{fallback_mae:,.2f} min for {FALLBACK_MODEL}",
+        ]
+        promoted = not g1_failed and not g2_failed and g3_passed
+        ledger.decisions[name] = PromotionDecision(name, promoted, reasons)
+        logger.info("ED-007 gates [%s]: %s", name, "PASS" if promoted else "FAIL")
 
     return ledger
 
@@ -188,20 +148,11 @@ def select_best_model(
     config: Dict[str, Any],
     logger: logging.Logger,
 ) -> SelectionResult:
-    """Apply the §8.3 Best Model selection hierarchy.
+    """Choose between the candidates that passed every ED-007 gate.
 
-    Hard gates (must pass before the hierarchy is consulted):
-      - Beats both naive baselines (mean, median) on every fold.
-      - Individually satisfies the §7b promotion criteria vs. its ladder predecessor.
-      - Reproducible (structural guarantee).
-
-    Hierarchy (applied in strict order, each only consulted if the prior
-    criterion leaves more than one candidate "effectively tied"):
-      1. Lowest mean MAE.
-      2. Stable performance across folds (preferred among near-ties).
-      3. No overfitting evidence.
-      4. Simpler model preferred when effectively tied.
-      5. More interpretable model as final tiebreak.
+    The lowest near-failure MAE averaged over runs wins, unless simpler passing
+    candidates are within the equivalence margin of it; then the simplest wins.
+    If none passed, no model is promoted and the fallback is returned.
 
     Args:
         evaluation_result: Output of `evaluation.evaluate_cv_results`.
@@ -210,148 +161,35 @@ def select_best_model(
         logger: Pipeline logger.
 
     Returns:
-        SelectionResult naming the selected model and the full rationale trace. If
-        no non-baseline candidate clears the hard gates, the §7b demotion rule
-        ("the simpler predecessor is selected") is applied and a baseline
-        (median or mean) is returned as the selected model — this is a valid,
-        honestly-documented outcome, not a pipeline failure.
-
-    Raises:
-        ValueError: Only in the degenerate case where the single remaining
-            near-tied survivor is overfit-flagged and no alternative exists.
+        SelectionResult naming the selected model and how it was reached.
     """
-    selection_cfg = config.get("model_dev", {}).get("selection", {})
-    overfitting_cfg = config.get("model_dev", {}).get("overfitting_policy", {})
-    instability_threshold = selection_cfg.get("instability_ratio_threshold", 2.0)
-    overfit_threshold = overfitting_cfg.get("train_test_ratio_threshold", 0.3)
-    margin = config.get("model_dev", {}).get("promotion", {}).get("equivalence_margin_minutes", 30.0)
-
-    order = evaluation_result.model_order
-    baseline_names = {"mean", "median"}
-    candidate_names = [m for m in order if m not in baseline_names]
-
-    rationale: List[str] = []
-
-    # Hard gates
-    survivors: List[str] = []
-    for model_name in candidate_names:
-        model_eval = evaluation_result.model_evaluations[model_name]
-        mean_eval = evaluation_result.model_evaluations.get("mean")
-        median_eval = evaluation_result.model_evaluations.get("median")
-
-        beats_mean = all(
-            _fold_maes(model_eval)[f] < _fold_maes(mean_eval)[f] for f in _fold_maes(model_eval)
-        ) if mean_eval else True
-        beats_median = all(
-            _fold_maes(model_eval)[f] < _fold_maes(median_eval)[f] for f in _fold_maes(model_eval)
-        ) if median_eval else True
-
-        promoted = promotion_ledger.decisions.get(model_name)
-        promoted_ok = promoted.promoted if promoted else True  # first candidate always has a promotion decision
-
-        if beats_mean and beats_median and promoted_ok:
-            survivors.append(model_name)
-            rationale.append(f"HARD GATE PASS: {model_name} beats both baselines and satisfies promotion criteria")
-        else:
-            rationale.append(
-                f"HARD GATE FAIL: {model_name} excluded "
-                f"(beats_mean={beats_mean}, beats_median={beats_median}, promoted={promoted_ok})"
-            )
+    margin = config["model_dev"]["promotion"]["equivalence_margin_minutes"]
+    cap = config["model_dev"]["promotion"]["max_late_prediction_rate"]
+    evaluations = evaluation_result.model_evaluations
+    survivors = [n for n in NON_BASELINE_CANDIDATES if n in promotion_ledger.decisions and promotion_ledger.decisions[n].promoted]
 
     if not survivors:
-        # Demotion rule (architecture §7b, frozen text): "if a more complex model fails
-        # any of these criteria, the simpler predecessor is selected." No non-baseline
-        # candidate individually cleared the hard gate — walk the ladder frontier
-        # (Mean -> Median -> Linear -> RF -> XGBoost) and stop at the last rung that
-        # was actually promoted over its own predecessor. This always terminates in at
-        # least "mean" (the floor never requires promotion over anything) and therefore
-        # always yields a valid, honestly-documented selection instead of a pipeline crash.
-        last_valid = order[0]
-        for model_name in order[1:]:
-            decision = promotion_ledger.decisions.get(model_name)
-            if decision is not None and decision.promoted:
-                last_valid = model_name
-            else:
-                break
-        rationale.append(
-            "HARD GATES: no non-baseline candidate beat BOTH naive baselines on EVERY fold "
-            "while also satisfying its own §7b promotion criteria. Applying the demotion "
-            f"rule: the ladder-valid frontier stops at '{last_valid}'. NOTE: this is NOT "
-            "necessarily evidence that the features lack degradation signal — check whether "
-            "the flexible models (random_forest, xgboost) achieved lower MEAN test MAE than "
-            "the median baseline despite failing the every-fold-beat rule; if so, they lose "
-            "on some fold(s) rather than all of them, and any training fold with few RTF "
-            "units risks the overfitting policy flagging it by construction (a flexible "
-            "learner can more easily interpolate a small number of trajectories). The "
-            "conservative baseline is retained pending collection of additional trajectories "
-            "or a fold-by-fold review. See ENGINEERING_DECISIONS.md for the fold-count-specific "
-            "analysis at the time of the most recent training run."
-        )
-        return SelectionResult(
-            selected_model=last_valid, hard_gate_survivors=[], rationale=rationale,
-            resolved_at_priority=0, resolved_by="demotion_fallback",
-        )
+        rationale = [f"No candidate passed all three gates, so no model is promoted. `{FALLBACK_MODEL}` stays as the fallback."]
+        over_cap = [
+            f"{run} ({s.late_prediction_rate:.1%})" for run, s in score_by_run(evaluations[FALLBACK_MODEL]).items()
+            if not s.late_prediction_rate <= cap
+        ]
+        if over_cap:
+            rationale.append(f"`{FALLBACK_MODEL}` itself fails the G2 late-prediction cap of {cap:.0%}: {', '.join(over_cap)}.")
+        return SelectionResult(FALLBACK_MODEL, [], rationale, resolved_at_priority=0, resolved_by="demotion_fallback")
 
-    # Priority 1: lowest mean MAE
-    survivors_sorted = sorted(survivors, key=lambda m: evaluation_result.model_evaluations[m].mean_mae)
-    best_mae = evaluation_result.model_evaluations[survivors_sorted[0]].mean_mae
-    near_tied = [m for m in survivors_sorted if evaluation_result.model_evaluations[m].mean_mae - best_mae <= margin]
-    rationale.append(f"PRIORITY 1 (lowest MAE): survivors ranked {survivors_sorted}; near-tied group={near_tied}")
-
-    if len(near_tied) == 1:
-        selected = near_tied[0]
-        model_eval = evaluation_result.model_evaluations[selected]
-        if _is_overfit_flagged(model_eval, overfit_threshold):
-            rationale.append(f"PRIORITY 3 (overfitting check on clear winner): {selected} flagged — re-evaluating without it")
-            remaining = [m for m in survivors_sorted if m != selected]
-            if not remaining:
-                raise ValueError(f"Clear MAE winner {selected} is overfit-flagged and no alternative survivor remains.")
-            return select_best_model(
-                EvaluationResult(
-                    model_evaluations={k: v for k, v in evaluation_result.model_evaluations.items() if k != selected},
-                    model_order=[m for m in evaluation_result.model_order if m != selected],
-                ),
-                promotion_ledger, config, logger,
-            )
-        rationale.append(f"RESOLVED at priority 1: {selected} is the clear lowest-MAE survivor")
-        return SelectionResult(
-            selected_model=selected, hard_gate_survivors=survivors, rationale=rationale,
-            resolved_at_priority=1, resolved_by="lowest_mae",
-        )
-
-    # Priority 2: stability among near-tied
-    stable = [m for m in near_tied if _is_stable(evaluation_result.model_evaluations[m], instability_threshold)]
-    rationale.append(f"PRIORITY 2 (stability, threshold={instability_threshold}): stable subset={stable}")
-    if len(stable) == 1:
-        rationale.append(f"RESOLVED at priority 2: {stable[0]} is the only stable near-tied survivor")
-        return SelectionResult(
-            selected_model=stable[0], hard_gate_survivors=survivors, rationale=rationale,
-            resolved_at_priority=2, resolved_by="stability",
-        )
-    pool = stable if stable else near_tied
-
-    # Priority 3: no overfitting evidence
-    not_overfit = [m for m in pool if not _is_overfit_flagged(evaluation_result.model_evaluations[m], overfit_threshold)]
-    rationale.append(f"PRIORITY 3 (no overfitting): subset={not_overfit}")
-    if len(not_overfit) == 1:
-        rationale.append(f"RESOLVED at priority 3: {not_overfit[0]} is the only non-overfit candidate")
-        return SelectionResult(
-            selected_model=not_overfit[0], hard_gate_survivors=survivors, rationale=rationale,
-            resolved_at_priority=3, resolved_by="no_overfitting",
-        )
-    pool = not_overfit if not_overfit else pool
-
-    # Priority 4/5: simpler + more interpretable — both resolve to "earliest in ladder order"
-    pool_sorted_by_ladder = sorted(pool, key=lambda m: order.index(m))
-    selected = pool_sorted_by_ladder[0]
-    rationale.append(
-        f"RESOLVED at priority 4/5 (simpler/more interpretable tiebreak): {selected} "
-        f"is earliest in the architecture ladder among remaining tied candidates {pool_sorted_by_ladder}"
-    )
-    return SelectionResult(
-        selected_model=selected, hard_gate_survivors=survivors, rationale=rationale,
-        resolved_at_priority=4, resolved_by="simpler_more_interpretable",
-    )
+    near_failure = {n: _average(score_by_run(evaluations[n]), "near_failure_mae") for n in survivors}
+    best = min(survivors, key=near_failure.get)
+    tied = [n for n in survivors if near_failure[n] - near_failure[best] <= margin]
+    selected = tied[0]  # survivors are ordered simplest first
+    rationale = [
+        "Passed all gates, with near-failure MAE averaged over runs: "
+        + ", ".join(f"{n} {near_failure[n]:,.2f} min" for n in survivors),
+        f"Within {margin:g} min of the best ({best}): {', '.join(tied)}. Simplest of these: {selected}.",
+    ]
+    if len(tied) == 1:
+        return SelectionResult(selected, survivors, rationale, resolved_at_priority=1, resolved_by="lowest_near_failure_mae")
+    return SelectionResult(selected, survivors, rationale, resolved_at_priority=2, resolved_by="simplest_within_margin")
 
 
 def refit_best_model(
@@ -414,34 +252,61 @@ def generate_model_selection_report(
     config: Dict[str, Any],
     logger: logging.Logger,
 ) -> str:
-    """Render `model_selection_report.md` documenting promotion + selection decisions."""
+    """Render `model_selection_report.md`: scores, ED-007 gates, outcome, diagnostics."""
+    model_dev = config["model_dev"]
+    evaluations = evaluation_result.model_evaluations
     lines = [
-        "# Phase 6 — Model Selection Report",
+        "# Phase 6 — Model Selection Report (ED-007)",
         "",
-        "## Model Promotion Criteria (architecture §7b)",
+        "Rules: `docs/preregistration/ED-007.md`, fixed and approved before this run. "
+        "They were written with the models' earlier results known, so this is not a blind test.",
         "",
+        "## Scores by rig run",
+        "",
+        "Folds that test bearings from the same run are averaged into one value.",
+        "",
+        "| Model | Run | Near-failure MAE (min) | Late-prediction rate | Whole-life MAE (min) |",
+        "|---|---|---:|---:|---:|",
     ]
-    for model_name, decision in promotion_ledger.decisions.items():
-        lines.append(f"### {decision.predecessor} → {model_name}")
-        lines.append(f"**Outcome:** {'PROMOTED' if decision.promoted else 'REJECTED'}")
-        lines.append("")
-        for reason in decision.reasons:
-            lines.append(f"- {reason}")
+    for name in evaluation_result.model_order:
+        scores = score_by_run(evaluations[name])
+        for run, s in scores.items():
+            lines.append(f"| {name} | {run} | {s.near_failure_mae:,.2f} | {s.late_prediction_rate:.1%} | {s.mae:,.2f} |")
+        lines.append(
+            f"| {name} | **average** | {_average(scores, 'near_failure_mae'):,.2f} "
+            f"| {_average(scores, 'late_prediction_rate'):.1%} | {_average(scores, 'mae'):,.2f} |"
+        )
+
+    lines += ["", "## Gates", ""]
+    for name, decision in promotion_ledger.decisions.items():
+        lines += [f"### {name}: {'PASS' if decision.promoted else 'FAIL'}", ""]
+        lines += [f"- {reason}" for reason in decision.reasons]
         lines.append("")
 
-    lines += ["---", "", "## Best Model Selection Hierarchy (architecture §8.3)", ""]
-    for step in selection_result.rationale:
-        lines.append(f"- {step}")
+    lines += ["## Outcome", ""]
+    lines += [f"- {step}" for step in selection_result.rationale]
     lines += [
         "",
-        f"**Selected model:** `{selection_result.selected_model}`",
-        f"**Resolved at priority:** {selection_result.resolved_at_priority} ({selection_result.resolved_by})",
-        f"**Hard-gate survivors considered:** {selection_result.hard_gate_survivors}",
+        f"**Model promoted:** {'none' if not selection_result.hard_gate_survivors else f'`{selection_result.selected_model}`'}",
+        f"**Selected model:** `{selection_result.selected_model}` ({selection_result.resolved_by})",
         "",
-        "---",
+        "## Diagnostics (reported, not gates)",
         "",
-        "_Generated by Phase 6 pipeline. Do not edit manually._",
+        f"- Train/test ratio below {model_dev['overfitting_policy']['train_test_ratio_threshold']} suggests overfitting.",
+        f"- Stability ratio (worst fold MAE / best fold MAE) above {model_dev['selection']['instability_ratio_threshold']} suggests instability.",
+        "",
+        "| Model | Lowest train/test ratio | Stability ratio | Folds with lower whole-life MAE than both baselines |",
+        "|---|---:|---:|---:|",
     ]
+    for name in promotion_ledger.decisions:
+        ev = evaluations[name]
+        won = sum(
+            all(fm.metrics.mae < evaluations[b].fold_metrics[fold_id].metrics.mae for b in ("mean", "median"))
+            for fold_id, fm in ev.fold_metrics.items()
+        )
+        ratio = min(fm.metrics.overfitting_ratio for fm in ev.fold_metrics.values())
+        lines.append(f"| {name} | {ratio:.3f} | {ev.stability_ratio:.2f} | {won} of {len(ev.fold_metrics)} |")
+    lines += ["", "---", "", "_Generated by Phase 6 pipeline. Do not edit manually._"]
 
     report_md = "\n".join(lines)
     logger.info("Model selection report generated — selected: %s", selection_result.selected_model)

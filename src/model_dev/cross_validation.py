@@ -154,9 +154,10 @@ def run_lobo_cv(
                 test_bearings=test_units,
                 grain_df=grain_df,
                 y_test_true=y_test,
-                y_test_pred=np.asarray(y_test_pred, dtype=float),
+                # The Phase 6 contract requires non-negative output, so score what would be emitted (ED-007).
+                y_test_pred=np.maximum(np.asarray(y_test_pred, dtype=float), 0.0),
                 y_train_true=y_train,
-                y_train_pred=np.asarray(y_train_pred, dtype=float),
+                y_train_pred=np.maximum(np.asarray(y_train_pred, dtype=float), 0.0),
                 fitted_model=predictor,
                 preprocessor=fold_preprocessor,
                 hp_record=hp_record,
