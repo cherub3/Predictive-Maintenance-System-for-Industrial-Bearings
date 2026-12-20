@@ -1,7 +1,7 @@
 # Phase 6 — Implementation Report
 
 **Status:** COMPLETE ✓
-**Elapsed time:** 107.0s
+**Elapsed time:** 99.4s
 **Experiment ID:** exp_ea9a55b12542_seed42
 **Selected model:** mean
 
@@ -51,11 +51,11 @@
 
 ## Experiment Summary
 
-- **mean**: mean MAE=16538.85 min, spread=6200.40 min, stability_ratio=1.46
-- **median**: mean MAE=16149.83 min, spread=8798.01 min, stability_ratio=1.69
-- **linear**: mean MAE=18125.03 min, spread=12347.15 min, stability_ratio=2.02
-- **random_forest**: mean MAE=13218.45 min, spread=7564.25 min, stability_ratio=1.77
-- **xgboost**: mean MAE=12589.37 min, spread=8031.97 min, stability_ratio=2.05
+- **mean**: mean MAE=16541.73 min, spread=6209.27 min, stability_ratio=1.46
+- **median**: mean MAE=16151.92 min, spread=8794.43 min, stability_ratio=1.69
+- **linear**: mean MAE=18197.64 min, spread=12386.02 min, stability_ratio=2.01
+- **random_forest**: mean MAE=12932.37 min, spread=5258.02 min, stability_ratio=1.52
+- **xgboost**: mean MAE=12516.94 min, spread=7715.17 min, stability_ratio=2.02
 
 **Selected model:** `mean` (resolved at priority 0: demotion_fallback)
 
@@ -63,14 +63,14 @@
 
 ## Artifacts Generated
 
-- [✓] `model_predictions.parquet` — reports\model_predictions.parquet (151,056 bytes)
-- [✓] `phase6_model_contract.yaml` — reports\phase6_model_contract.yaml (3,640 bytes)
-- [✓] `evaluation_report.md` — reports\evaluation_report.md (30,129 bytes)
-- [✓] `model_selection_report.md` — reports\model_selection_report.md (3,277 bytes)
-- [✓] `feature_importance_report.md` — reports\feature_importance_report.md (6,528 bytes)
-- [✓] `experiment_log.json` — reports\experiment_log.json (9,922 bytes)
-- [✓] `model_manifest.json` — reports\model_manifest.json (2,008 bytes)
-- [✓] `model_validation_report.md` — reports\model_validation_report.md (1,536 bytes)
+- [✓] `model_predictions.parquet` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_predictions.parquet (151,032 bytes)
+- [✓] `phase6_model_contract.yaml` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\phase6_model_contract.yaml (3,649 bytes)
+- [✓] `evaluation_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\evaluation_report.md (30,153 bytes)
+- [✓] `model_selection_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_selection_report.md (3,277 bytes)
+- [✓] `feature_importance_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\feature_importance_report.md (6,422 bytes)
+- [✓] `experiment_log.json` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\experiment_log.json (13,158 bytes)
+- [✓] `model_manifest.json` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_manifest.json (2,005 bytes)
+- [✓] `model_validation_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_validation_report.md (1,536 bytes)
 
 ---
 

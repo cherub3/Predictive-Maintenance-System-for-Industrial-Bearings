@@ -1,8 +1,8 @@
 {
   "manifest_version": "1.0",
   "dataset_version": "1.0",
-  "generated_at": "2026-07-31T18:41:36.868683+00:00",
-  "config_fingerprint": "c7d806aa69e43ff0bf7fdd90ddd3b3dc6f0030f1f7adba86d23133bf69391db4",
+  "generated_at": "2026-12-20T13:39:08.213982+00:00",
+  "config_fingerprint": "a2277f14de03babc16c5aecde6a2b366ee117b3b45100b96c8b7a2b1f4f345bf",
   "split_protocol": "lobo_cv",
   "rtf_units": [
     "set1::bearing_3",
@@ -20,7 +20,7 @@
     "set3::bearing_2",
     "set3::bearing_4"
   ],
-  "total_training_rows": 15931,
+  "total_training_rows": 15929,
   "total_training_columns": 25,
   "feature_columns": [
     "env_bpfi_energy",
@@ -72,8 +72,8 @@
     },
     "set2::bearing_1": {
       "type": "rtf",
-      "training_rows": 984,
-      "label_rows": 984,
+      "training_rows": 982,
+      "label_rows": 982,
       "fold_1_role": "train",
       "fold_2_role": "train",
       "fold_3_role": "test",
@@ -109,7 +109,7 @@
     "set2::bearing_2": {
       "type": "censored",
       "training_rows": 0,
-      "label_rows": 984,
+      "label_rows": 982,
       "fold_1_role": null,
       "fold_2_role": null,
       "fold_3_role": null,
@@ -118,7 +118,7 @@
     "set2::bearing_3": {
       "type": "censored",
       "training_rows": 0,
-      "label_rows": 984,
+      "label_rows": 982,
       "fold_1_role": null,
       "fold_2_role": null,
       "fold_3_role": null,
@@ -127,7 +127,7 @@
     "set2::bearing_4": {
       "type": "censored",
       "training_rows": 0,
-      "label_rows": 984,
+      "label_rows": 982,
       "fold_1_role": null,
       "fold_2_role": null,
       "fold_3_role": null,
@@ -163,7 +163,7 @@
   },
   "fold_summary": {
     "fold_1": {
-      "train_rows": 11619,
+      "train_rows": 11617,
       "test_rows": 4312,
       "train_units": [
         "set1::bearing_4",
@@ -175,7 +175,7 @@
       ]
     },
     "fold_2": {
-      "train_rows": 11619,
+      "train_rows": 11617,
       "test_rows": 4312,
       "train_units": [
         "set1::bearing_3",
@@ -188,7 +188,7 @@
     },
     "fold_3": {
       "train_rows": 14947,
-      "test_rows": 984,
+      "test_rows": 982,
       "train_units": [
         "set1::bearing_3",
         "set1::bearing_4",
@@ -199,7 +199,7 @@
       ]
     },
     "fold_4": {
-      "train_rows": 9608,
+      "train_rows": 9606,
       "test_rows": 6323,
       "train_units": [
         "set1::bearing_3",
@@ -212,15 +212,15 @@
     }
   },
   "artifact_fingerprints": {
-    "rul_labels": "4e017b8c079a38ca8dd20750f052a2333d0ad0b325c8eb4d35afaebabb9d9f1b",
-    "training_dataset": "5ca9bfda5930f7e597184fdbb248ad529f3c4d0a874b4bafa7e7ccb6bfd82cea",
-    "fold_assignments": "1bc93782adfd9a58b239b562ad8d7e579da861d9c952110caead3c3bc2095f6a",
-    "dataset_manifest": "09b651dd3699c0ecab97c029cc19237bb5a3d44e74bfdf0959b8eadd394310b8",
-    "label_dictionary": "970eb9dcd94a5ae4c36d8741ae0b66f4f877544fe36691c43d30783093c15274",
-    "dataset_contract": "03d7666e793d142ce1822f4b60def2b024629d30b9fdcfd454b70a16685426a5",
+    "rul_labels": "47e4a06ac507852b69f86ccd579e8bada361b646b2793704be07f26dd09dbc7a",
+    "training_dataset": "2a58fb450aa5c518095ec05b22ff0b2188fe8e69faf99563e3d0cf3491f88bf9",
+    "fold_assignments": "fbe44655fdc029bbe9389345a7d7e1e8362d97879345c56e702fd6984ec31a9f",
+    "dataset_manifest": "66a41f34b616e9fb001aa6202d0fbbcc2e7063248d01f624c90b97e41ae42ac2",
+    "label_dictionary": "6b8ca4af8d06c1bad14fe45511898b292252ee0c2f9c943fe0282c4636f2ff89",
+    "dataset_contract": "864ba0c69975773514ec4517c771a702a2f8ab2f767e788db8d2fa4ae1cbb5db",
     "leakage_report": "0b8bc736e3e84e78e484f4a2668dbf25133144f8b78485a658124fcc87597b6e",
-    "split_summary": "0b5863432dc7cc8f0351ced438ab91541cc3fb02d768fbf957d81ce15eefaa58",
-    "validation_report": "1e42d386bbc249ec9270ce0d5d0cf07281f4b65d0fd485d6b26e3f1c0da813f1",
-    "implementation_report": "ebf78073e76196acecd1ae7eceedeb88c0c9c6df99f62bae65a9ce34f71a7368"
+    "split_summary": "11191a1c8ec38e5d751c937253e81c3e27449ff668953920841c2c2e24a1b5eb",
+    "validation_report": "7773b7ac80475d16fe842af7ea0f7d415d49ffb0fed41426a51e326216fdc6c8",
+    "implementation_report": "af864e0bab2699fef9ac095a0832d5f5a3d478bf43395c29e0ea76099881efaf"
   }
 }

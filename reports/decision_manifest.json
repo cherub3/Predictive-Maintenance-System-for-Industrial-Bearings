@@ -4,7 +4,7 @@
   "experiment_id": "dec_d180986dfcd2_rv10",
   "config_fingerprint": "d180986dfcd28c380863646bbd33d158e52acf84c1d0f108dd2e1c62c1258cb7",
   "rule_version": "1.0",
-  "git_commit": "unknown",
+  "git_commit": "a9f32ff",
   "environment": {
     "pandas": "2.3.3",
     "numpy": "2.4.6",
@@ -16,21 +16,21 @@
     "experiment_id": "exp_ea9a55b12542_seed42",
     "config_fingerprint": "ea9a55b12542462801efe6f67b33bbd119df0e48805516be827653dec355305e",
     "model_type": "mean",
-    "model_fingerprint": "551236c0678b6ba065f55dbac02568e7a1def7a6fbc65ce0484368412a913e60"
+    "model_fingerprint": "ceb5f7e9d41ce607e0322a6ce1c184d4a51af4f64557e97671b30e80f4c32a84"
   },
   "decision_summary": {
-    "total_recommendations": 11619,
+    "total_recommendations": 11617,
     "bearing_count": 4,
     "risk_category_counts": {
       "MEDIUM": 6323,
-      "LOW": 5296
+      "LOW": 5294
     },
-    "business_rule_override_count": 11619,
+    "business_rule_override_count": 11617,
     "override_counts_by_rule": {
       "BR-01": 0,
       "BR-02": 0,
       "BR-03": 0,
-      "BR-04": 11619,
+      "BR-04": 11617,
       "BR-05": 0
     }
   },
@@ -40,26 +40,26 @@
     "model_selection_outcome": "demotion_fallback",
     "confidence_basis": "categorical_only_n2_insufficient_for_probabilities"
   },
-  "produced_at": "2026-07-31T19:00:44.799290+00:00",
+  "produced_at": "2026-12-20T13:41:03.483115+00:00",
   "artifacts": [
     {
       "path": "reports/recommendations.parquet",
-      "sha256": "a9c93d05b6f88dec3e4c602af076c23374a2668755f4f0069199e816512b154e",
+      "sha256": "4f902e6e6200e4b634eabd46b73da6ee120a6a95f191e6a6653cfbb558f1c092",
       "missing": false
     },
     {
       "path": "reports/phase7_decision_contract.yaml",
-      "sha256": "e4b539627f19b7ec08012d5e7d6f2aa8a5d483f0bb28937e058dc8b68dd34148",
+      "sha256": "036534d73ef171e96ce5c6e823af5c27d5bf2aa57508c45a0301a3b067057b48",
       "missing": false
     },
     {
       "path": "reports/decision_report.md",
-      "sha256": "3fb878b91671f6e43427c67da73302870f4273b76b4681379c7acdd06897acea",
+      "sha256": "ff201b971bd94c2f412b62c6c8bb81babb4579d1e9173d6c4caf6e155b86ca26",
       "missing": false
     },
     {
       "path": "reports/split_summary.md",
-      "sha256": "0b5863432dc7cc8f0351ced438ab91541cc3fb02d768fbf957d81ce15eefaa58",
+      "sha256": "11191a1c8ec38e5d751c937253e81c3e27449ff668953920841c2c2e24a1b5eb",
       "missing": false
     },
     {
@@ -69,17 +69,17 @@
     },
     {
       "path": "reports/evaluation_report.md",
-      "sha256": "f0db1aa8aa882f5e69e42e071927cd6f8fe4048ce825e2da0683deb4416f12f7",
+      "sha256": "a4766870cbb810fc0f1f3dcf6e5f4f08be778008fcc5f21383ffbc0fbf95448f",
       "missing": false
     },
     {
       "path": "reports/feature_importance_report.md",
-      "sha256": "808f5d3a17ca8b61e95ee8ed61662509c3ac9d4f95d935ad7d1cf30cc9d2d471",
+      "sha256": "7febcfe5fc1a434dd6c87cc46f06fa8686bbef9e174908075289438dce7bf4c0",
       "missing": false
     },
     {
       "path": "reports/model_selection_report.md",
-      "sha256": "ab157cd2feee23e03fa47d769d8be63b335d31f219ac28da204c21d2e6868015",
+      "sha256": "56d73151a78a141d05cc0b8d261ff404c2f088f6e753ac2ac2ca6d7cac39224a",
       "missing": false
     },
     {

@@ -70,7 +70,7 @@ artifacts:
     - timestamp
     path: data/processed/training_dataset.parquet
     total_columns: 25
-    total_rows: 15931
+    total_rows: 15929
     units: *id001
 columns:
   features:
@@ -104,7 +104,7 @@ columns:
   - is_censored
   - dataset_id
   - bearing_id
-config_fingerprint: c7d806aa69e43ff0bf7fdd90ddd3b3dc6f0030f1f7adba86d23133bf69391db4
+config_fingerprint: a2277f14de03babc16c5aecde6a2b366ee117b3b45100b96c8b7a2b1f4f345bf
 consumed_by: Phase 6 Feature Scaling, Model Training & Evaluation
 contract_version: '1.0'
 dataset_version: '1.0'

@@ -2,7 +2,7 @@
 
 ## Report Versioning
 - **Report Version:** 2.0.0
-- **Generation Date:** 2026-07-31 23:20:48
+- **Generation Date:** 2026-12-20 19:08:50
 - **Dataset:** NASA IMS Bearing Dataset (multi-dataset)
 - **Dataset Version:** set1, set2, set3 (combined)
 - **Validator Version:** Phase 2
@@ -39,6 +39,7 @@
 - **NaN Values:** 0
 - **Infinite Values:** 0
 - **Chronology Violations:** 161
+- **Dead-Sensor Recordings Excluded:** 2
 - **Parser Failures:** 0
 - **Metadata Records Generated:** 9463
 
@@ -48,7 +49,8 @@
 2. **Chronology Validation**: Verified timestamp intervals within each dataset (5→10 min for
    Set 1's first 43 files, 10 min throughout for Set 2/Set 3, per the documented recording cadence).
 3. **Integrity Validation**: Confirmed parser success rates.
-4. **Signal Validation**: Read raw arrays to detect missing (NaN) or infinite values.
+4. **Signal Validation**: Read raw arrays to detect missing (NaN) or infinite values, and
+   exclude dead-sensor recordings (loudest channel RMS below 0.01).
 5. **Duplicate Detection**: Evaluated identical hashes globally and identical timestamps within
    each dataset.
 6. **Risk Assessment**: Documented chronological and structural biases across all datasets.
@@ -234,6 +236,8 @@ The following activities were intentionally **NOT** performed in this phase:
 | [set3] Unexpected interval gap prior to 2004.04.04.03.01.57 | Medium     | Expected 10.0 mins, observed 70.00 mins.                                                                                                              | May introduce temporal discontinuity in ML datasets.                                                                                    | Requires Machine Learning Review |
 | [set3] Unexpected interval gap prior to 2004.04.15.10.21.53 | Medium     | Expected 10.0 mins, observed 439.93 mins.                                                                                                             | May introduce temporal discontinuity in ML datasets.                                                                                    | Requires Machine Learning Review |
 | [set3] Unexpected interval gap prior to 2004.04.15.10.22.55 | Medium     | Expected 10.0 mins, observed 1.03 mins.                                                                                                               | May introduce temporal discontinuity in ML datasets.                                                                                    | Requires Machine Learning Review |
+| [set2] Dead-sensor recording excluded                       | High       | File 2004.02.19.06.12.39: dead sensor: loudest channel RMS 0.004018 is below threshold 0.01.                                                          | Would mislabel the failure time; excluded from labels, models and decisions.                                                            | Requires Machine Learning Review |
+| [set2] Dead-sensor recording excluded                       | High       | File 2004.02.19.06.22.39: dead sensor: loudest channel RMS 0.002124 is below threshold 0.01.                                                          | Would mislabel the failure time; excluded from labels, models and decisions.                                                            | Requires Machine Learning Review |
 | Negative Mean in Bearing 1                                  | Medium     | Combined dataset overall mean for Bearing 1 = -0.02817                                                                                                | May influence downstream statistical analysis.                                                                                          | Requires Machine Learning Review |
 | Temporal Target Leakage Potential                           | High       | Datasets are run-to-failure chronological.                                                                                                            | Shuffling time-series data during train/test splits may cause future information leakage into training set.                             | Requires Machine Learning Review |
 | Bearing Independence Leakage Potential                      | Medium     | Only 4 of 12 bearings failed (run-to-failure units: set1::bearing_3, set1::bearing_4, set2::bearing_1, set3::bearing_3); the rest are right-censored. | Training on censored bearings and evaluating on RTF bearings assumes identical deterioration paths across physically distinct bearings. | Requires Machine Learning Review |

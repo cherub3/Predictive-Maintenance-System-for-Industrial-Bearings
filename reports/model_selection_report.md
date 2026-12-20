@@ -6,8 +6,8 @@
 **Outcome:** REJECTED
 
 - Rule 1 FAIL: does not beat mean on every fold
-- Rule 2 PASS: mean MAE improved by 389.02 min (>= margin 30.0)
-- Rule 3 PASS: complexity justified (improvement=389.02 min, near-failure improvement=2816.34 min)
+- Rule 2 PASS: mean MAE improved by 389.81 min (>= margin 30.0)
+- Rule 3 PASS: complexity justified (improvement=389.81 min, near-failure improvement=2815.30 min)
 - Rule 4 FAIL: overfitting flagged on at least one fold (ratio threshold 0.85)
 - Rule 5 PASS: reproducible by construction (seeded, deterministic pipeline)
 
@@ -15,8 +15,8 @@
 **Outcome:** REJECTED
 
 - Rule 1 FAIL: does not beat median on every fold
-- Rule 2 FAIL: mean MAE improvement -1975.20 min < margin 30.0
-- Rule 3 FAIL: complexity not justified (improvement=-1975.20 min < margin*multiplier=45.00, near-failure improvement=-14824.73 min <= 0)
+- Rule 2 FAIL: mean MAE improvement -2045.72 min < margin 30.0
+- Rule 3 FAIL: complexity not justified (improvement=-2045.72 min < margin*multiplier=45.00, near-failure improvement=-14542.75 min <= 0)
 - Rule 4 FAIL: overfitting flagged on at least one fold (ratio threshold 0.85)
 - Rule 5 PASS: reproducible by construction (seeded, deterministic pipeline)
 
@@ -24,8 +24,8 @@
 **Outcome:** REJECTED
 
 - Rule 1 FAIL: does not beat linear on every fold
-- Rule 2 PASS: mean MAE improved by 4906.58 min (>= margin 30.0)
-- Rule 3 PASS: complexity justified (improvement=4906.58 min, near-failure improvement=33553.02 min)
+- Rule 2 PASS: mean MAE improved by 5265.27 min (>= margin 30.0)
+- Rule 3 PASS: complexity justified (improvement=5265.27 min, near-failure improvement=33451.29 min)
 - Rule 4 FAIL: overfitting flagged on at least one fold (ratio threshold 0.85)
 - Rule 5 PASS: reproducible by construction (seeded, deterministic pipeline)
 
@@ -33,8 +33,8 @@
 **Outcome:** REJECTED
 
 - Rule 1 FAIL: does not beat random_forest on every fold
-- Rule 2 PASS: mean MAE improved by 629.07 min (>= margin 30.0)
-- Rule 3 PASS: complexity justified (improvement=629.07 min, near-failure improvement=-1189.02 min)
+- Rule 2 PASS: mean MAE improved by 415.43 min (>= margin 30.0)
+- Rule 3 PASS: complexity justified (improvement=415.43 min, near-failure improvement=-1077.54 min)
 - Rule 4 FAIL: overfitting flagged on at least one fold (ratio threshold 0.85)
 - Rule 5 PASS: reproducible by construction (seeded, deterministic pipeline)
 

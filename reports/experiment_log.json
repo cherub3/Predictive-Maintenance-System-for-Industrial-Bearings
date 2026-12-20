@@ -346,5 +346,119 @@
         }
       }
     }
+  },
+  {
+    "experiment_id": "exp_ea9a55b12542_seed42",
+    "config_fingerprint": "ea9a55b12542462801efe6f67b33bbd119df0e48805516be827653dec355305e",
+    "random_seed": 42,
+    "git_commit": "a9f32ff",
+    "upstream_dataset_version": "1.0",
+    "upstream_dataset_fingerprint": "a2277f14de03babc16c5aecde6a2b366ee117b3b45100b96c8b7a2b1f4f345bf",
+    "evaluation_summary": {
+      "mean": {
+        "mean_mae": 16541.728484277304,
+        "mae_spread": 6209.270627643897,
+        "stability_ratio": 1.458931552117147
+      },
+      "median": {
+        "mean_mae": 16151.918612678133,
+        "mae_spread": 8794.433665307457,
+        "stability_ratio": 1.6914900520401974
+      },
+      "linear": {
+        "mean_mae": 18197.63992588581,
+        "mae_spread": 12386.02419928531,
+        "stability_ratio": 2.0123874876638306
+      },
+      "random_forest": {
+        "mean_mae": 12932.368282414674,
+        "mae_spread": 5258.021277507423,
+        "stability_ratio": 1.5155261171951377
+      },
+      "xgboost": {
+        "mean_mae": 12516.93531122258,
+        "mae_spread": 7715.174280955607,
+        "stability_ratio": 2.016549782641917
+      }
+    },
+    "selected_model": "mean",
+    "hyperparameter_search": {
+      "random_forest": {
+        "fold_1": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_2": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_3": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_4": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        }
+      },
+      "xgboost": {
+        "fold_1": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_2": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_3": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_4": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        }
+      }
+    }
   }
 ]

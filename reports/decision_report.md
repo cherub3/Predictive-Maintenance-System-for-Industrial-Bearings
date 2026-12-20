@@ -13,34 +13,34 @@
 > **This section must not be removed or reduced in Phase 8 display.**
 > Architecture §22 IN-09.
 
-- **n=2 caveat:** With only 4 RTF units, LOBO CV produces 4 evaluation data points. Performance estimates cannot carry classical confidence intervals. Results should be interpreted as methodology validation, not fleet-level guarantees.
-- **Confidence type:** Categorical only (HIGH / MEDIUM / LOW). Numerical probability estimates are not scientifically supportable for n=2 corpora.
+- **n=4 caveat:** With only 4 RTF units, LOBO CV produces 4 evaluation data points. Performance estimates cannot carry classical confidence intervals. Results should be interpreted as methodology validation, not fleet-level guarantees.
+- **Confidence type:** Categorical only (HIGH / MEDIUM / LOW). Numerical probability estimates are not scientifically supportable for n=4 corpora.
 - **Model type:** `mean` (demotion fallback — constant predictor, no feature sensitivity)
-- **Phase 6 MAE:** 16539 minutes (275.6 hours)
+- **Phase 6 MAE:** 16542 minutes (275.7 hours)
 - **Threshold values:** Engineering placeholders — require domain-expert validation before operational deployment (architecture §9b, §9d).
 
 ---
 
 ## Decision Summary
 
-**Total recommendations:** 11619
+**Total recommendations:** 11617
 **Bearings:** ['set1::bearing_3', 'set1::bearing_4', 'set2::bearing_1', 'set3::bearing_3']
-**Timestamps per bearing:** {'set1::bearing_3': 2156, 'set1::bearing_4': 2156, 'set2::bearing_1': 984, 'set3::bearing_3': 6323}
-**Business rule overrides:** 11619
+**Timestamps per bearing:** {'set1::bearing_3': 2156, 'set1::bearing_4': 2156, 'set2::bearing_1': 982, 'set3::bearing_3': 6323}
+**Business rule overrides:** 11617
 
 ### Risk Category Distribution
 
 | Risk Category | Count |
 |---------------|-------|
 | MEDIUM | 6323 |
-| LOW | 5296 |
+| LOW | 5294 |
 
 ### Maintenance Action Distribution
 
 | Maintenance Action | Count |
 |--------------------|-------|
 | SCHEDULE_MAINTENANCE | 6323 |
-| ROUTINE_MONITORING | 5296 |
+| ROUTINE_MONITORING | 5294 |
 
 ## Risk Thresholds (Engineering Placeholders)
 
@@ -55,14 +55,14 @@
 
 ### set1::bearing_3
 
-- **Predicted RUL (constant):** 25044 minutes (417.4 hours / 17.39 days)
+- **Predicted RUL (constant):** 25047 minutes (417.4 hours / 17.39 days)
 - **Risk Category:** LOW (2156 timestamps)
 - **Confidence:** LOW
 - **Priority:** 5/5
 
 ### set1::bearing_4
 
-- **Predicted RUL (constant):** 25044 minutes (417.4 hours / 17.39 days)
+- **Predicted RUL (constant):** 25047 minutes (417.4 hours / 17.39 days)
 - **Risk Category:** LOW (2156 timestamps)
 - **Confidence:** LOW
 - **Priority:** 5/5
@@ -70,13 +70,13 @@
 ### set2::bearing_1
 
 - **Predicted RUL (constant):** 24644 minutes (410.7 hours / 17.11 days)
-- **Risk Category:** LOW (984 timestamps)
+- **Risk Category:** LOW (982 timestamps)
 - **Confidence:** LOW
 - **Priority:** 5/5
 
 ### set3::bearing_3
 
-- **Predicted RUL (constant):** 17615 minutes (293.6 hours / 12.23 days)
+- **Predicted RUL (constant):** 17617 minutes (293.6 hours / 12.23 days)
 - **Risk Category:** MEDIUM (6323 timestamps)
 - **Confidence:** LOW
 - **Priority:** 4/5

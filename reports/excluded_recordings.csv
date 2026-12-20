@@ -1,0 +1,3 @@
+dataset_id,filename,timestamp,max_channel_rms,rms_threshold,reason
+set2,2004.02.19.06.12.39,2004-02-19T06:12:39,0.004017825272691062,0.01,dead sensor: loudest channel RMS 0.004018 is below threshold 0.01
+set2,2004.02.19.06.22.39,2004-02-19T06:22:39,0.002124103671257597,0.01,dead sensor: loudest channel RMS 0.002124 is below threshold 0.01
