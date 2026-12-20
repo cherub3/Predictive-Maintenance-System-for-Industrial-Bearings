@@ -1,5 +1,7 @@
 # Phase 8 — Architecture Design: Dashboard & Decision Support System
 
+> **Historical document.** Written when the project used only NASA IMS Set 1, which has two failed bearings. Statements such as "n=2" and "two folds" were correct then. The system now uses four failed bearings from Sets 1-3, with three training bearings per fold. Current results: ../README.md.
+
 ## 1. Executive Summary
 
 This document defines the Phase 8 architecture for the Bearing Remaining-Useful-Life (RUL) Prediction & Maintenance Decision System dashboard. It governs how the frozen insights and artifacts from Phases 3–7 are consumed, organized, and presented to support diverse stakeholders (Executives, Maintenance Managers, Reliability Engineers, ML Engineers, and Auditors). The architecture strictly enforces progressive disclosure, engineering traceability, and scientific integrity without proposing visual styling, layout frameworks, or implementation technologies.

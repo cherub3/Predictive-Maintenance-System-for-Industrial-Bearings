@@ -44,7 +44,7 @@ def compute_rmse(y_true: np.ndarray, y_pred: np.ndarray) -> float:
 
 
 def compute_r2(y_true: np.ndarray, y_pred: np.ndarray) -> float:
-    """R² — secondary diagnostic metric, interpreted cautiously at n=2."""
+    """R² — secondary diagnostic metric, interpreted cautiously at small n."""
     if len(np.unique(y_true)) < 2:
         return float("nan")
     return float(r2_score(y_true, y_pred))

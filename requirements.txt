@@ -1,7 +1,7 @@
 # =============================================================================
 # Bearing Remaining Useful Life Prediction & Maintenance Decision System
 # Complete, pinned dependency set. Versions match the validated environment
-# (Python >= 3.10). Every package listed below is imported by src/ or tests/,
+# (Python >= 3.12). Every package listed below is imported by src/ or tests/,
 # except the two parquet/table backends noted inline (used implicitly by pandas).
 # =============================================================================
 

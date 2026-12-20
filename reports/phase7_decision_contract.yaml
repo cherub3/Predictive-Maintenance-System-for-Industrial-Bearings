@@ -56,9 +56,9 @@ decision_schema:
 decision_summary:
   bearing_count: 4
   risk_category_counts:
-    LOW: 5296
+    LOW: 5294
     MEDIUM: 6323
-  total_recommendations: 11619
+  total_recommendations: 11617
 performance_context:
   model_selection_outcome: demotion_fallback
   model_type: mean
@@ -66,12 +66,12 @@ performance_context:
   n2_caveat_text: With only 4 RTF units, LOBO CV produces 4 evaluation data points.
     Performance estimates cannot carry classical confidence intervals. Results should
     be interpreted as methodology validation, not fleet-level guarantees.
-  phase6_mean_mae_minutes: 16538.847055953163
-  phase6_stability_ratio: 1.4583145257634622
+  phase6_mean_mae_minutes: 16541.728484277304
+  phase6_stability_ratio: 1.458931552117147
 producer:
   config_fingerprint: d180986dfcd28c380863646bbd33d158e52acf84c1d0f108dd2e1c62c1258cb7
   experiment_id: dec_d180986dfcd2_rv10
-  git_commit: unknown
+  git_commit: 6bcd60d
   module: decision_engine
   phase: '7'
   rule_version: '1.0'
@@ -82,8 +82,8 @@ statistical_limitations:
   n_rtf_units: 4
   probability_estimates: false
 upstream_lineage:
-  phase6_config_fingerprint: ea9a55b12542462801efe6f67b33bbd119df0e48805516be827653dec355305e
-  phase6_experiment_id: exp_ea9a55b12542_seed42
-  phase6_model_fingerprint: 551236c0678b6ba065f55dbac02568e7a1def7a6fbc65ce0484368412a913e60
+  phase6_config_fingerprint: b0d44590fb289ba424473000e20510a771a52a9457d623de7a2395e2f9963db5
+  phase6_experiment_id: exp_b0d44590fb28_seed42
+  phase6_model_fingerprint: bee21cf84f65a0a9081dab808f200f874e326410ce3df7f84906199728a1c027
   phase6_model_type: mean
   phase6_n2_caveat: true

@@ -5,7 +5,7 @@ from src.dashboard.data_loader import get_manifest, load_markdown_artifact, load
 def render():
     st.title("Governance & Audit")
     
-    st.error("**MANDATORY COMPLIANCE CAVEAT:**\n\nStatistical Limitation (n=2 Caveat): This system is trained and evaluated on only 2 run-to-failure trajectories. Outputs are methodology validation only and CANNOT be interpreted as fleet-level accuracy guarantees. Numerical probabilities are scientifically unsupportable and restricted to categorical bounds.")
+    st.error("**MANDATORY COMPLIANCE CAVEAT:**\n\nStatistical Limitation (n=4 Caveat): This system is trained and evaluated on only 4 run-to-failure trajectories from 3 independent rig runs. Outputs are methodology validation only and CANNOT be interpreted as fleet-level accuracy guarantees. Numerical probabilities are scientifically unsupportable and restricted to categorical bounds.")
     
     st.header("Decision Provenance")
     
@@ -45,10 +45,10 @@ def render():
     
     with tabs[0]:
         st.subheader("Decision Manifest Hashes")
-        artifacts = manifest.get("artifacts", {})
+        artifacts = manifest.get("artifacts", [])
         if artifacts:
             import pandas as pd
-            df_hashes = pd.DataFrame([{"Artifact": k, "SHA256 Hash": v} for k, v in artifacts.items()])
+            df_hashes = pd.DataFrame([{"Artifact": a["path"], "SHA256 Hash": a["sha256"]} for a in artifacts])
             st.dataframe(df_hashes, use_container_width=True, hide_index=True)
         with st.expander("View Raw JSON Manifest"):
             st.json(manifest)

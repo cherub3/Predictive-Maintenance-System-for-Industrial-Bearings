@@ -5,6 +5,126 @@ them, and their consequences. Newest entries first.
 
 ---
 
+## ED-009 — Dead-sensor recordings excluded before labelling
+
+**Date:** 2026-12-20
+**Area:** Phase 2 — Data Validation; Phase 5 — RUL Target
+**Files:** `src/data_validation/validator.py`, `src/data_validation/exclusions.py`,
+`src/rul_target/main.py`, `config/config.yaml`
+
+(First recorded as ED-008. Renumbered on 2026-12-20 because ED-008 is now the
+pre-registration in `docs/preregistration/ED-008.md`. Earlier commit messages use the
+old number.)
+
+### Problem
+
+The last two Set 2 recordings were made after the sensors went silent: their loudest
+channels have RMS 0.004018 and 0.002124 (`reports/excluded_recordings.csv`). Phase 5
+takes the last recording as the failure time, so they were labelled as the moment of
+failure. On them XGBoost predicted 48.27 and 46.67 days left and Random Forest about
+37 days, after predicting 0.49 and 0.07 days on the recording just before. ED-005
+had removed the same kind of file from Set 3 by hand.
+
+### Decision
+
+1. Phase 2 excludes a recording when its **loudest** channel is below
+   `data_validation.dead_sensor_rms_threshold` (0.01). One quiet channel is not
+   enough. Every live recording has all channels above 0.047, so the result does not
+   depend on the exact threshold.
+2. Phase 5 drops the excluded recordings before computing the failure time, and stops
+   if Phase 2 has not produced the list.
+3. Phases 3 and 4 still process all 9,463 recordings. Trend features only look
+   backwards, so the dead files, which are last, cannot affect any earlier row.
+
+### Consequence
+
+Set 2 bearing 1 now ends at 2004-02-19 06:02:39, a life of 9,810 minutes (6.81 days).
+
+| Measure (minutes) | Before | After |
+|---|---:|---:|
+| XGBoost mean MAE | 12,589.37 | 12,516.94 |
+| XGBoost near-failure MAE, 4-fold mean | 2,074.83 | 1,785.85 |
+| Random Forest mean MAE | 13,218.45 | 12,932.37 |
+| Random Forest near-failure MAE, 4-fold mean | 885.81 | 708.31 |
+| `mean` baseline mean MAE | 16,538.85 | 16,541.73 |
+
+No model clears the promotion gate, so `mean` is still selected. Full comparison:
+`reports/audit_dec_2026/dead_sensor_before_after.md`.
+
+---
+
+## ED-008 — Quantile models: no model promoted
+
+**Date:** 2026-12-20
+**Area:** Phase 6 — Model Development
+**Files:** `docs/preregistration/ED-008.md`, `src/model_dev/model_trainer.py`, `config/config.yaml`
+
+### Decision
+
+Add two candidates trained to predict the 20th percentile of remaining life, `gbr_q` and
+`xgboost_q`, and judge all five candidates once under the unchanged ED-007 gates. The
+settings were fixed and approved before any model code was written.
+
+### Outcome
+
+**No model was promoted** (`reports/model_selection_report_ED-008.md`). Both new models
+pass G1 and G3 and fail the 50% late-prediction cap on Set 2 (`gbr_q` 80.9%,
+`xgboost_q` 89.4%). `mean` stays as the fallback. No setting was changed after the run.
+
+On Set 2 they are late as often as the old models, but by less: 2,722 and 3,591 minutes
+on average, against 11,547 for XGBoost (`reports/evaluation_report.md`).
+
+### Consequence
+
+- This is the second decision on the same four bearings. Another quantile or model would
+  need a new pre-registration that counts this attempt.
+- Stage 6 now stops if its input files are not the pre-registered ones.
+
+---
+
+## ED-007 — Pre-registered promotion rules: no model promoted
+
+**Date:** 2026-12-20
+**Area:** Phase 6 — Model Development
+**Files:** `docs/preregistration/ED-007.md`, `src/model_dev/model_selection.py`, `config/config.yaml`
+
+### Problem
+
+The five-rule ladder judged models on whole-life MAE and ignored the direction of the
+error. It kept a `mean` baseline that is late 67.6% of the time.
+
+### Decision
+
+Three gates, fixed and approved before the run: near-failure MAE better than both
+baselines in every rig run, late-prediction rate at most 50% in every rig run, and
+whole-life MAE no worse than `mean`. Folds 1 and 2 share the Set 1 run and count once.
+The models' earlier results were known when the rules were written, so this was not a
+blind test.
+
+### Outcome
+
+Run once on 2026-12-20 (`reports/model_selection_report_ED-007.md`).
+**No model was promoted.**
+
+| Model | G1 near failure | G2 late cap | G3 whole life |
+|---|---|---|---|
+| linear | FAIL | FAIL (Set 1 61.6%, Set 2 95.3%) | FAIL |
+| Random Forest | PASS | FAIL (Set 2 79.8%) | PASS |
+| XGBoost | PASS | FAIL (Set 2 84.0%) | PASS |
+
+`mean` stays as the fallback. It fails the G2 cap itself (Set 1 71.6%, Set 2 100.0%).
+No threshold was changed after the run.
+
+### Consequence
+
+- Predictions are now floored at 0 before scoring. This changes linear (mean MAE
+  18,197.64 to 17,879.03) and XGBoost (12,516.94 to 12,506.95), and no gate result.
+- Recommendations are unchanged except for their experiment ID.
+- Warning lead times and false alarms were to be reported only for a promoted model,
+  so they are not measured.
+
+---
+
 ## ED-006 — Multi-dataset LOBO (n=4) re-run: XGBoost's edge widens, but new failure modes still block promotion
 
 **Date:** 2026-08-01
@@ -53,11 +173,15 @@ Two findings, both genuinely new at n=4 (not present in the n=2/ED-004 analysis)
    life scale.
 
 Every model's fold_3 (test unit `set2::bearing_1`, the shortest run at 984
-files / ~9.8 days) shows extreme negative R² (mean: −48.2, random_forest:
+files / 6.83 days) shows extreme negative R² (mean: −48.2, random_forest:
 −31.1) — this fold's short, fast trajectory is an outlier relative to the
 other three units regardless of model choice, driving each model's fold
 spread and the overfitting-gate hits on folds 3/4 (train sets that omit the
 long Set 1 trajectories are smaller and less representative).
+
+> **Correction (2026-12-20):** this entry originally gave the Set 2 run as ~9.8
+> days. The labels from that run give 9,830 minutes = 6.83 days. The numbers above
+> are from the 2026-08-01 run; ED-009 has the current ones.
 
 ### Decision
 
@@ -150,6 +274,8 @@ region that Phase 6 (per ED-004) most needs additional data to resolve.
 ---
 
 ## ED-004 — Overfitting-gate diagnosis and the "no signal" reframing
+
+> **Historical entry:** describes the Set 1-only project (two failed bearings, one training bearing per fold). The current setup has four and three; see ED-006 and ED-009.
 
 **Date:** 2026-07-30
 **Area:** Phase 6 — Model Development & Selection
@@ -284,6 +410,8 @@ performance (see ED-004).
 ---
 
 ## ED-001 — Leave-One-Bearing-Out cross-validation
+
+> **Historical entry:** describes the Set 1-only project (two failed bearings, one training bearing per fold). The current setup has four and three; see ED-006 and ED-009.
 
 **Date:** (Phase 5, pre-existing)
 **Area:** Phase 5 — RUL Target & Leakage Prevention

@@ -16,6 +16,7 @@ Tests cover:
 - SHAP governance (tree-model-only scope; structural absence from model_selection)
 """
 
+import hashlib
 import pickle
 from pathlib import Path
 from typing import Dict
@@ -38,15 +39,21 @@ from src.model_dev.contract_loader import (
     validate_phase5_contract,
 )
 from src.model_dev.cross_validation import CANDIDATE_ORDER, FoldResult, run_lobo_cv
-from src.model_dev.data_loader import assert_unit_disjoint, get_fold_bearings
+from src.model_dev.data_loader import assert_unit_disjoint, get_fold_bearings, verify_input_checksums
 from src.model_dev.evaluation import ModelEvaluation, ModelFoldMetrics, EvaluationResult, evaluate_cv_results
 from src.model_dev.experiment_tracker import compute_config_fingerprint, generate_experiment_id, save_experiment_log
 from src.model_dev.contract_generator import build_phase7_contract
 from src.model_dev.metrics import MetricBundle, compute_all_metrics, compute_mae, compute_rmse, reject_disallowed_metric
 from src.model_dev.model_registry import compute_model_fingerprint, register_model
-from src.model_dev.model_selection import apply_promotion_criteria, select_best_model
+from src.model_dev.model_selection import (
+    apply_promotion_criteria,
+    generate_model_selection_report,
+    refit_best_model,
+    score_by_run,
+    select_best_model,
+)
 from src.model_dev.model_trainer import train_candidate
-from src.model_dev.prediction_generator import generate_predictions
+from src.model_dev.prediction_generator import generate_all_fold_predictions, generate_predictions
 from src.model_dev.preprocessing import fit_train_preprocessor, prepare_fold_matrices, transform_features
 from src.model_dev.shap_analysis import compute_shap_for_model
 
@@ -385,7 +392,7 @@ class TestCrossValidation:
     def test_model_progression_order(self, signal_dataset, small_model_dev_config, logger):
         fold_assignments = _make_synthetic_fold_assignments(signal_dataset)
         cv_results = run_lobo_cv(signal_dataset, fold_assignments, FEATURES, small_model_dev_config, logger)
-        assert cv_results.model_order == ["mean", "median", "linear", "random_forest", "xgboost"]
+        assert cv_results.model_order == ["mean", "median", "linear", "random_forest", "xgboost", "gbr_q", "xgboost_q"]
 
     def test_folds_are_unit_disjoint(self, signal_dataset, small_model_dev_config, logger):
         fold_assignments = _make_synthetic_fold_assignments(signal_dataset)
@@ -454,6 +461,90 @@ class TestModelTrainer:
 # Evaluation
 # ──────────────────────────────────────────────────────────────────────────────
 
+class TestQuantileCandidates:
+    """ED-008 candidates (docs/preregistration/ED-008.md), on synthetic data only."""
+
+    NAMES = ["gbr_q", "xgboost_q"]
+
+    def test_settings_match_the_preregistration(self, base_config):
+        model_dev = base_config["model_dev"]
+        assert model_dev["ed008"]["candidates"] == {
+            "gbr_q": {
+                "loss": "quantile", "alpha": 0.2, "n_estimators": 200, "max_depth": 4,
+                "learning_rate": 0.05, "subsample": 0.8, "max_features": 0.8,
+            },
+            # identical to the current XGBoost apart from the loss
+            "xgboost_q": {
+                **model_dev["model_params"]["xgboost"],
+                "objective": "reg:quantileerror", "quantile_alpha": 0.2,
+            },
+        }
+
+    @pytest.mark.parametrize("name", NAMES)
+    def test_predicts_lower_than_squared_error_on_skewed_data(self, base_config, name):
+        rng = np.random.default_rng(0)
+        X = rng.uniform(size=(2000, 3))
+        y = 100 * X[:, 0] + rng.exponential(scale=100, size=2000)
+        model_dev = base_config["model_dev"]
+        quantile = train_candidate(name, X, y, model_dev["ed008"]["candidates"][name], seed=42).predict(X)
+        squared = train_candidate("xgboost", X, y, model_dev["model_params"]["xgboost"], seed=42).predict(X)
+        assert quantile.mean() < squared.mean()
+        assert np.mean(quantile > y) == pytest.approx(0.2, abs=0.05)
+
+    @pytest.mark.parametrize("name, objective, quantile", [
+        ("gbr_q", {"loss": "quantile"}, "alpha"),
+        ("xgboost_q", {"objective": "reg:quantileerror"}, "quantile_alpha"),
+    ])
+    def test_loss_and_quantile_are_read_from_config(
+        self, signal_dataset, small_model_dev_config, logger, name, objective, quantile
+    ):
+        settings = {**objective, quantile: 0.35, "n_estimators": 7}
+        small_model_dev_config["model_dev"]["ed008"] = {"candidates": {name: settings}}
+        folds = _make_synthetic_fold_assignments(signal_dataset)
+        cv_results = run_lobo_cv(signal_dataset, folds, FEATURES, small_model_dev_config, logger)
+        for fold in cv_results.results[name].values():
+            used = fold.fitted_model.get_params()
+            assert {key: used[key] for key in settings} == settings
+            assert used["random_state"] == 42
+
+    @pytest.mark.parametrize("name", NAMES)
+    def test_negative_predictions_are_floored(self, signal_dataset, small_model_dev_config, logger, name):
+        shifted = signal_dataset.assign(rul_minutes=signal_dataset["rul_minutes"] - 1e6)
+        cv_results = run_lobo_cv(shifted, _make_synthetic_fold_assignments(shifted), FEATURES, small_model_dev_config, logger)
+        for fold in cv_results.results[name].values():
+            assert (fold.y_test_pred == 0).all()
+
+    @pytest.mark.parametrize("name", NAMES)
+    def test_can_be_refit_with_the_configured_settings(self, signal_dataset, small_model_dev_config, logger, name):
+        folds = _make_synthetic_fold_assignments(signal_dataset)
+        cv_results = run_lobo_cv(signal_dataset, folds, FEATURES, small_model_dev_config, logger)
+        model, preprocessor = refit_best_model(name, signal_dataset, FEATURES, cv_results, small_model_dev_config, logger)
+        assert len(model.predict(transform_features(signal_dataset, preprocessor))) == len(signal_dataset)
+        used = model.get_params()
+        for key, value in small_model_dev_config["model_dev"]["ed008"]["candidates"][name].items():
+            assert used[key] == value
+
+    def test_every_models_fold_predictions_are_kept(self, signal_dataset, small_model_dev_config, logger):
+        folds = _make_synthetic_fold_assignments(signal_dataset)
+        cv_results = run_lobo_cv(signal_dataset, folds, FEATURES, small_model_dev_config, logger)
+        predictions = generate_all_fold_predictions(cv_results, logger)
+        assert predictions.groupby("model").size().to_dict() == {m: len(signal_dataset) for m in cv_results.model_order}
+
+    def test_simplicity_order_is_the_preregistered_one(self):
+        assert CANDIDATE_ORDER == ["random_forest", "xgboost", "gbr_q", "xgboost_q"]
+
+    def test_checksums_must_match_before_running(self, tmp_path, logger):
+        (tmp_path / "a.parquet").write_bytes(b"pre-registered")
+        config = {
+            "rul_target": {"output_paths": {"training_dataset": "a.parquet"}},
+            "model_dev": {"ed008": {"sha256": {"training_dataset": hashlib.sha256(b"pre-registered").hexdigest()}}},
+        }
+        verify_input_checksums(config, tmp_path, logger)
+        (tmp_path / "a.parquet").write_bytes(b"changed")
+        with pytest.raises(ValueError, match="does not match ED-008"):
+            verify_input_checksums(config, tmp_path, logger)
+
+
 class TestEvaluation:
 
     def test_evaluate_cv_results_computes_expected_mae(self, signal_dataset, small_model_dev_config, logger):
@@ -480,129 +571,116 @@ class TestEvaluation:
 # Model selection — promotion criteria + best-model hierarchy
 # ──────────────────────────────────────────────────────────────────────────────
 
-def _make_fold_metrics(mae: float, near_failure_mae: float, overfitting_ratio: float = 1.0) -> ModelFoldMetrics:
-    bundle = MetricBundle(
-        mae=mae, rmse=mae * 1.2, r2=0.5, near_failure_mae=near_failure_mae,
-        signed_error=0.0, late_prediction_rate=0.5, train_mae=mae * overfitting_ratio,
-        overfitting_ratio=overfitting_ratio,
-    )
-    return ModelFoldMetrics(
-        fold_id="fold_1", train_bearing="bearing_3", test_bearing="bearing_4",
-        metrics=bundle, channel_specific_mae={}, largest_residuals=pd.DataFrame(),
-    )
+def _eval(name, near_failure, late, mae=(100, 100, 100, 100)) -> ModelEvaluation:
+    """Made-up scores for four folds: two bearings from the set1 run, then set2 and set3."""
+    units = ["set1::bearing_3", "set1::bearing_4", "set2::bearing_1", "set3::bearing_3"]
+    folds = {
+        f"fold_{i}": ModelFoldMetrics(
+            fold_id=f"fold_{i}", train_bearing="", test_bearing=unit,
+            metrics=MetricBundle(
+                mae=m, rmse=m, r2=0.0, near_failure_mae=nf, signed_error=0.0,
+                late_prediction_rate=lt, train_mae=m, overfitting_ratio=1.0,
+            ),
+            channel_specific_mae={}, largest_residuals=pd.DataFrame(),
+        )
+        for i, (unit, nf, lt, m) in enumerate(zip(units, near_failure, late, mae), start=1)
+    }
+    return ModelEvaluation(name, folds, float(np.mean(mae)), 0.0, 1.0)
 
 
-def _make_model_eval(model_name: str, fold_1_mae: float, fold_2_mae: float, near_failure_mae: float = None, overfitting_ratio: float = 1.0) -> ModelEvaluation:
-    nf_mae = near_failure_mae if near_failure_mae is not None else fold_1_mae
-    fm1 = _make_fold_metrics(fold_1_mae, nf_mae, overfitting_ratio)
-    fm2 = _make_fold_metrics(fold_2_mae, nf_mae, overfitting_ratio)
-    fold_metrics = {"fold_1": fm1, "fold_2": fm2}
-    mean_mae = (fold_1_mae + fold_2_mae) / 2
-    spread = abs(fold_1_mae - fold_2_mae)
-    stability_ratio = max(fold_1_mae, fold_2_mae) / min(fold_1_mae, fold_2_mae)
-    return ModelEvaluation(model_name=model_name, fold_metrics=fold_metrics, mean_mae=mean_mae, mae_spread=spread, stability_ratio=stability_ratio)
+def _select(config, logger, **candidates):
+    """Run ED-007 on made-up candidates against fixed baselines (near-failure 1000, late 70%)."""
+    evaluations = {
+        "mean": _eval("mean", [1000] * 4, [0.7] * 4),
+        "median": _eval("median", [1000] * 4, [0.7] * 4),
+        **{name: _eval(name, **scores) for name, scores in candidates.items()},
+    }
+    result = EvaluationResult(model_evaluations=evaluations, model_order=list(evaluations))
+    ledger = apply_promotion_criteria(result, config, logger)
+    selection = select_best_model(result, ledger, config, logger)
+    report = generate_model_selection_report(result, ledger, selection, config, logger)
+    return ledger, selection, report
 
 
 class TestModelSelection:
+    """ED-007 promotion rules (docs/preregistration/ED-007.md), on made-up scores."""
 
-    def test_promotion_passes_for_clear_meaningful_improvement(self, small_model_dev_config, logger):
-        evaluation_result = EvaluationResult(
-            model_order=["mean", "median", "linear", "random_forest", "xgboost"],
-            model_evaluations={
-                "mean": _make_model_eval("mean", 1000, 1000),
-                "median": _make_model_eval("median", 900, 900),
-                "linear": _make_model_eval("linear", 500, 500),
-                "random_forest": _make_model_eval("random_forest", 200, 200),
-                "xgboost": _make_model_eval("xgboost", 100, 100),
-            },
-        )
-        ledger = apply_promotion_criteria(evaluation_result, small_model_dev_config, logger)
-        assert ledger.decisions["median"].promoted is True
-        assert ledger.decisions["linear"].promoted is True
-        assert ledger.decisions["random_forest"].promoted is True
-        assert ledger.decisions["xgboost"].promoted is True
+    def test_configured_thresholds_match_the_preregistration(self, base_config):
+        assert base_config["model_dev"]["promotion"] == {
+            "max_late_prediction_rate": 0.5, "equivalence_margin_minutes": 30.0,
+        }
+        assert base_config["model_dev"]["metrics"]["near_failure_threshold_minutes"] == 1440
 
-    def test_selection_picks_lowest_mae_when_all_promoted(self, small_model_dev_config, logger):
-        evaluation_result = EvaluationResult(
-            model_order=["mean", "median", "linear", "random_forest", "xgboost"],
-            model_evaluations={
-                "mean": _make_model_eval("mean", 1000, 1000),
-                "median": _make_model_eval("median", 900, 900),
-                "linear": _make_model_eval("linear", 500, 500),
-                "random_forest": _make_model_eval("random_forest", 200, 200),
-                "xgboost": _make_model_eval("xgboost", 100, 100),
-            },
-        )
-        ledger = apply_promotion_criteria(evaluation_result, small_model_dev_config, logger)
-        result = select_best_model(evaluation_result, ledger, small_model_dev_config, logger)
-        assert result.selected_model == "xgboost"
-        assert result.resolved_at_priority == 1
+    def test_candidate_passing_every_gate_is_promoted(self, base_config, logger):
+        # 50% late and whole-life MAE equal to mean's are both allowed
+        _, selection, report = _select(base_config, logger, xgboost=dict(near_failure=[500] * 4, late=[0.5] * 4))
+        assert selection.selected_model == "xgboost"
+        assert selection.hard_gate_survivors == ["xgboost"]
+        assert "**Model promoted:** `xgboost`" in report
 
-    def test_promotion_rejects_when_predecessor_not_beaten_on_both_folds(self, small_model_dev_config, logger):
-        evaluation_result = EvaluationResult(
-            model_order=["mean", "median"],
-            model_evaluations={
-                "mean": _make_model_eval("mean", 1000, 1000),
-                "median": _make_model_eval("median", 900, 1100),  # worse on fold_2
-            },
-        )
-        ledger = apply_promotion_criteria(evaluation_result, small_model_dev_config, logger)
-        assert ledger.decisions["median"].promoted is False
-        assert any("Rule 1 FAIL" in r for r in ledger.decisions["median"].reasons)
+    @pytest.mark.parametrize("gate, scores", [
+        ("G1", dict(near_failure=[1, 1, 1, 1000], late=[0.1] * 4)),
+        ("G1", dict(near_failure=[1, 1, 1, float("nan")], late=[0.1] * 4)),
+        ("G2", dict(near_failure=[1] * 4, late=[0, 0, 0.51, 0])),
+        ("G3", dict(near_failure=[1] * 4, late=[0] * 4, mae=[101] * 4)),
+    ])
+    def test_failing_one_gate_in_one_run_blocks_promotion(self, base_config, logger, gate, scores):
+        ledger, selection, report = _select(base_config, logger, random_forest=scores)
+        failed = [r[:2] for r in ledger.decisions["random_forest"].reasons if "FAIL" in r]
+        assert failed == [gate]
+        assert selection.selected_model == "mean"
+        assert selection.resolved_by == "demotion_fallback"
+        assert "**Model promoted:** none" in report
+        assert "`mean` itself fails the G2" in report
 
-    def test_promotion_rejects_on_overfitting_evidence(self, small_model_dev_config, logger):
-        evaluation_result = EvaluationResult(
-            model_order=["mean", "median"],
-            model_evaluations={
-                "mean": _make_model_eval("mean", 1000, 1000),
-                # median clearly beats mean by a wide margin, but is overfit-flagged
-                "median": _make_model_eval("median", 100, 100, overfitting_ratio=0.1),
-            },
-        )
-        ledger = apply_promotion_criteria(evaluation_result, small_model_dev_config, logger)
-        assert ledger.decisions["median"].promoted is False
-        assert any("Rule 4 FAIL" in r for r in ledger.decisions["median"].reasons)
+    def test_must_beat_median_as_well_as_mean(self, base_config, logger):
+        evaluations = {
+            "mean": _eval("mean", [1000] * 4, [0.7] * 4),
+            "median": _eval("median", [400] * 4, [0.7] * 4),
+            "linear": _eval("linear", [500] * 4, [0.1] * 4),
+        }
+        result = EvaluationResult(model_evaluations=evaluations, model_order=list(evaluations))
+        assert not apply_promotion_criteria(result, base_config, logger).decisions["linear"].promoted
 
-    def test_demotion_fallback_when_nothing_beats_baselines(self, small_model_dev_config, logger):
-        """No candidate beats the baselines -> must gracefully fall back, never raise."""
-        evaluation_result = EvaluationResult(
-            model_order=["mean", "median", "linear", "random_forest", "xgboost"],
-            model_evaluations={
-                "mean": _make_model_eval("mean", 1000, 1000),
-                "median": _make_model_eval("median", 950, 950),
-                "linear": _make_model_eval("linear", 1500, 1600),      # worse than median
-                "random_forest": _make_model_eval("random_forest", 1400, 1700),  # worse than median
-                "xgboost": _make_model_eval("xgboost", 1450, 1650),    # worse than median
-            },
-        )
-        ledger = apply_promotion_criteria(evaluation_result, small_model_dev_config, logger)
-        result = select_best_model(evaluation_result, ledger, small_model_dev_config, logger)  # must not raise
-        assert result.selected_model == "median"
-        assert result.resolved_at_priority == 0
-        assert result.resolved_by == "demotion_fallback"
+    def test_folds_from_the_same_run_are_averaged(self, base_config, logger):
+        # fold_1 alone would fail G1 and G2; the set1 average passes both
+        scores = dict(near_failure=[1200, 200, 100, 100], late=[0.9, 0.1, 0.1, 0.1])
+        _, selection, _ = _select(base_config, logger, random_forest=scores)
+        assert selection.selected_model == "random_forest"
+        run_scores = score_by_run(_eval("m", **scores))
+        assert list(run_scores) == ["set1", "set2", "set3"]
+        assert run_scores["set1"].near_failure_mae == 700
+        assert run_scores["set1"].late_prediction_rate == pytest.approx(0.5)
 
-    def test_stability_tiebreak_prefers_stable_near_tied_model(self, small_model_dev_config, logger):
-        # linear and random_forest are near-tied in mean MAE, but RF is unstable across folds
-        evaluation_result = EvaluationResult(
-            model_order=["mean", "median", "linear", "random_forest"],
-            model_evaluations={
-                "mean": _make_model_eval("mean", 1000, 1000),
-                "median": _make_model_eval("median", 900, 900),
-                "linear": _make_model_eval("linear", 300, 310),          # stable
-                "random_forest": _make_model_eval("random_forest", 100, 500),  # near-tied mean but unstable
-            },
+    def test_each_run_counts_equally_when_choosing(self, base_config, logger):
+        # averaged over runs: linear 300, xgboost 200. Over folds the order would reverse.
+        _, selection, _ = _select(
+            base_config, logger,
+            linear=dict(near_failure=[0, 0, 450, 450], late=[0] * 4),
+            xgboost=dict(near_failure=[600, 600, 0, 0], late=[0] * 4),
         )
-        # Force both into "promoted" state to isolate the tiebreak logic in select_best_model
-        ledger = apply_promotion_criteria(evaluation_result, small_model_dev_config, logger)
-        # Manually override promotion outcomes to guarantee both are hard-gate survivors,
-        # isolating this test to the priority-2 stability tiebreak only.
-        for name in ("linear", "random_forest"):
-            ledger.decisions[name].promoted = True
-        result = select_best_model(evaluation_result, ledger, small_model_dev_config, logger)
-        # random_forest mean_mae=300 vs linear mean_mae=305 -> near-tied given margin=30
-        # random_forest instability_ratio = 500/100 = 5.0 (unstable); linear ratio ~1.03 (stable)
-        assert result.selected_model == "linear"
-        assert result.resolved_at_priority == 2
+        assert selection.selected_model == "xgboost"
+
+    @pytest.mark.parametrize("linear_error, expected", [(530, "linear"), (530.1, "xgboost")])
+    def test_simplest_wins_only_within_the_margin(self, base_config, logger, linear_error, expected):
+        _, selection, _ = _select(
+            base_config, logger,
+            linear=dict(near_failure=[linear_error] * 4, late=[0] * 4),
+            random_forest=dict(near_failure=[515] * 4, late=[0.9] * 4),  # within the margin but fails G2
+            xgboost=dict(near_failure=[500] * 4, late=[0] * 4),
+        )
+        assert selection.selected_model == expected
+
+    def test_predictions_are_floored_at_zero_before_scoring(self, signal_dataset, small_model_dev_config, logger, monkeypatch):
+        class Negative:
+            def predict(self, X):
+                return np.full(len(X), -5.0)
+
+        monkeypatch.setattr("src.model_dev.cross_validation.fit_linear_baseline", lambda X, y: Negative())
+        folds = _make_synthetic_fold_assignments(signal_dataset)
+        cv_results = run_lobo_cv(signal_dataset, folds, FEATURES, small_model_dev_config, logger)
+        for fold in cv_results.results["linear"].values():
+            assert (fold.y_test_pred == 0).all() and (fold.y_train_pred == 0).all()
 
     def test_integration_full_selection_never_raises_on_real_cv(self, noise_dataset, small_model_dev_config, logger):
         """End-to-end: pure-noise dataset must still produce a valid (baseline) selection, not a crash."""
@@ -686,7 +764,8 @@ class TestExperimentTracker:
 
 class TestContractGenerator:
 
-    def test_contract_has_mandatory_n2_caveat(self, signal_dataset, small_model_dev_config, logger):
+    @pytest.mark.parametrize("selected_model", ["linear", "gbr_q", "xgboost_q"])
+    def test_contract_has_mandatory_n2_caveat(self, selected_model, signal_dataset, small_model_dev_config, logger):
         fold_assignments = _make_synthetic_fold_assignments(signal_dataset)
         cv_results = run_lobo_cv(signal_dataset, fold_assignments, FEATURES, small_model_dev_config, logger)
         evaluation_result = evaluate_cv_results(cv_results, small_model_dev_config, logger)
@@ -695,7 +774,7 @@ class TestContractGenerator:
 
         contract = build_phase7_contract(
             experiment_id="exp_test", config_fingerprint="fp", git_commit="abc123",
-            selected_model="linear",
+            selected_model=selected_model,
             registry_info={"refit_model_path": "models/x/refit_model.pkl", "model_path": "models/x/model.pkl", "refit_model_fingerprint": "fp1"},
             feature_columns=FEATURES, evaluation_result=evaluation_result, importance_result=importance_result,
             phase5_contract=_make_synthetic_contract(signal_dataset), config=small_model_dev_config, logger=logger,

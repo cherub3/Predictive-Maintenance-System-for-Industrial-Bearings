@@ -33,22 +33,22 @@ Performance estimates from this evaluation:
 ## Fold Composition
 
 ### fold_1
-- Train rows: 11619 (units: ['set1::bearing_4', 'set2::bearing_1', 'set3::bearing_3'])
+- Train rows: 11617 (units: ['set1::bearing_4', 'set2::bearing_1', 'set3::bearing_3'])
 - Test rows: 4312 (units: ['set1::bearing_3'])
 - Unit overlap: ∅ (none — correct)
 
 ### fold_2
-- Train rows: 11619 (units: ['set1::bearing_3', 'set2::bearing_1', 'set3::bearing_3'])
+- Train rows: 11617 (units: ['set1::bearing_3', 'set2::bearing_1', 'set3::bearing_3'])
 - Test rows: 4312 (units: ['set1::bearing_4'])
 - Unit overlap: ∅ (none — correct)
 
 ### fold_3
 - Train rows: 14947 (units: ['set1::bearing_3', 'set1::bearing_4', 'set3::bearing_3'])
-- Test rows: 984 (units: ['set2::bearing_1'])
+- Test rows: 982 (units: ['set2::bearing_1'])
 - Unit overlap: ∅ (none — correct)
 
 ### fold_4
-- Train rows: 9608 (units: ['set1::bearing_3', 'set1::bearing_4', 'set2::bearing_1'])
+- Train rows: 9606 (units: ['set1::bearing_3', 'set1::bearing_4', 'set2::bearing_1'])
 - Test rows: 6323 (units: ['set3::bearing_3'])
 - Unit overlap: ∅ (none — correct)
 

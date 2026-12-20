@@ -2,7 +2,7 @@
 <h2>Report Versioning</h2>
 <ul>
 <li><strong>Report Version:</strong> 2.0.0</li>
-<li><strong>Generation Date:</strong> 2026-07-31 23:20:48</li>
+<li><strong>Generation Date:</strong> 2026-12-20 19:08:50</li>
 <li><strong>Dataset:</strong> NASA IMS Bearing Dataset (multi-dataset)</li>
 <li><strong>Dataset Version:</strong> set1, set2, set3 (combined)</li>
 <li><strong>Validator Version:</strong> Phase 2</li>
@@ -93,6 +93,7 @@
 <li><strong>NaN Values:</strong> 0</li>
 <li><strong>Infinite Values:</strong> 0</li>
 <li><strong>Chronology Violations:</strong> 161</li>
+<li><strong>Dead-Sensor Recordings Excluded:</strong> 2</li>
 <li><strong>Parser Failures:</strong> 0</li>
 <li><strong>Metadata Records Generated:</strong> 9463</li>
 </ul>
@@ -102,7 +103,8 @@
 2. <strong>Chronology Validation</strong>: Verified timestamp intervals within each dataset (5→10 min for
    Set 1's first 43 files, 10 min throughout for Set 2/Set 3, per the documented recording cadence).
 3. <strong>Integrity Validation</strong>: Confirmed parser success rates.
-4. <strong>Signal Validation</strong>: Read raw arrays to detect missing (NaN) or infinite values.
+4. <strong>Signal Validation</strong>: Read raw arrays to detect missing (NaN) or infinite values, and
+   exclude dead-sensor recordings (loudest channel RMS below 0.01).
 5. <strong>Duplicate Detection</strong>: Evaluated identical hashes globally and identical timestamps within
    each dataset.
 6. <strong>Risk Assessment</strong>: Documented chronological and structural biases across all datasets.
@@ -1258,6 +1260,20 @@
 <td style="text-align: left;">Medium</td>
 <td style="text-align: left;">Expected 10.0 mins, observed 1.03 mins.</td>
 <td style="text-align: left;">May introduce temporal discontinuity in ML datasets.</td>
+<td style="text-align: left;">Requires Machine Learning Review</td>
+</tr>
+<tr>
+<td style="text-align: left;">[set2] Dead-sensor recording excluded</td>
+<td style="text-align: left;">High</td>
+<td style="text-align: left;">File 2004.02.19.06.12.39: dead sensor: loudest channel RMS 0.004018 is below threshold 0.01.</td>
+<td style="text-align: left;">Would mislabel the failure time; excluded from labels, models and decisions.</td>
+<td style="text-align: left;">Requires Machine Learning Review</td>
+</tr>
+<tr>
+<td style="text-align: left;">[set2] Dead-sensor recording excluded</td>
+<td style="text-align: left;">High</td>
+<td style="text-align: left;">File 2004.02.19.06.22.39: dead sensor: loudest channel RMS 0.002124 is below threshold 0.01.</td>
+<td style="text-align: left;">Would mislabel the failure time; excluded from labels, models and decisions.</td>
 <td style="text-align: left;">Requires Machine Learning Review</td>
 </tr>
 <tr>

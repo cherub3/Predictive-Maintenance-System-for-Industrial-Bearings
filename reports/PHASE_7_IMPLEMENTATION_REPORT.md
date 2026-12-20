@@ -1,5 +1,7 @@
 # Phase 7 Implementation Report — Maintenance Decision Engine
 
+> **Historical document.** Written when the project used only NASA IMS Set 1, which has two failed bearings. Statements such as "n=2" and "two folds" were correct then. The system now uses four failed bearings from Sets 1-3, with three training bearings per fold. Current results: ../README.md.
+
 **Status:** COMPLETE
 **Experiment ID:** `dec_d180986dfcd2_rv10`
 **Config Fingerprint:** `d180986dfcd28c380863646bbd33d158e52acf84c1d0f108dd2e1c62c1258cb7`

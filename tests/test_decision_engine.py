@@ -607,12 +607,13 @@ class TestDecisionExplainer:
         assert "bearing_3" in expl
 
     def test_constant_predictor_note_present_for_median(self, config, logger):
-        note = _build_model_selection_note("median")
+        note = _build_model_selection_note("median", n_rtf_units=4)
+        assert "n=4" in note  # the real number of failed bearings, not a hardcoded one
         assert "demotion fallback" in note
         assert "constant" in note.lower()
 
     def test_constant_predictor_note_absent_for_rf(self, config, logger):
-        note = _build_model_selection_note("random_forest")
+        note = _build_model_selection_note("random_forest", n_rtf_units=4)
         assert "demotion fallback" not in note
 
     def test_n2_caveat_text_in_explanation(self, config, logger):

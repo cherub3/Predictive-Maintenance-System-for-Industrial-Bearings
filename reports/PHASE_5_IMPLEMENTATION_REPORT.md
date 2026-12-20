@@ -1,7 +1,7 @@
 # Phase 5 — Implementation Report
 
 **Status:** COMPLETE ✓
-**Elapsed time:** 1.0s
+**Elapsed time:** 1.2s
 **Dataset version:** 1.0
 **Label version:** 1.0
 
@@ -9,15 +9,15 @@
 
 ## Artifacts Produced
 
-- [✓] `rul_labels.parquet` — data\processed\rul_labels.parquet (245,333 bytes)
-- [✓] `training_dataset.parquet` — data\processed\training_dataset.parquet (2,369,951 bytes)
-- [✓] `fold_assignments.parquet` — data\processed\splits\fold_assignments.parquet (91,120 bytes)
-- [✓] `dataset_manifest.json` — reports\dataset_manifest.json (6,032 bytes)
-- [✓] `label_dictionary.json` — reports\label_dictionary.json (3,444 bytes)
-- [✓] `phase5_dataset_contract.yaml` — reports\phase5_dataset_contract.yaml (4,444 bytes)
-- [✓] `leakage_report.md` — reports\leakage_report.md (3,759 bytes)
-- [✓] `split_summary.md` — reports\split_summary.md (2,947 bytes)
-- [✓] `validation_report.md` — reports\validation_report.md (2,110 bytes)
+- [✓] `rul_labels.parquet` — `data/processed/rul_labels.parquet` (244,736 bytes)
+- [✓] `training_dataset.parquet` — `data/processed/training_dataset.parquet` (2,370,951 bytes)
+- [✓] `fold_assignments.parquet` — `data/processed/splits/fold_assignments.parquet` (91,104 bytes)
+- [✓] `dataset_manifest.json` — `reports/dataset_manifest.json` (6,032 bytes)
+- [✓] `label_dictionary.json` — `reports/label_dictionary.json` (3,444 bytes)
+- [✓] `phase5_dataset_contract.yaml` — `reports/phase5_dataset_contract.yaml` (4,444 bytes)
+- [✓] `leakage_report.md` — `reports/leakage_report.md` (3,759 bytes)
+- [✓] `split_summary.md` — `reports/split_summary.md` (2,947 bytes)
+- [✓] `validation_report.md` — `reports/validation_report.md` (2,110 bytes)
 
 ---
 
@@ -43,15 +43,15 @@
 **FATAL checks failed:** 0
 **Warnings:** 0
 
-- [INFO] ✓ artifact_exists:rul_labels: rul_labels.parquet exists (245,333 bytes) ✓
-- [INFO] ✓ artifact_exists:training_dataset: training_dataset.parquet exists (2,369,951 bytes) ✓
-- [INFO] ✓ artifact_exists:fold_assignments: fold_assignments.parquet exists (91,120 bytes) ✓
+- [INFO] ✓ artifact_exists:rul_labels: rul_labels.parquet exists (244,736 bytes) ✓
+- [INFO] ✓ artifact_exists:training_dataset: training_dataset.parquet exists (2,370,951 bytes) ✓
+- [INFO] ✓ artifact_exists:fold_assignments: fold_assignments.parquet exists (91,104 bytes) ✓
 - [INFO] ✓ artifact_exists:dataset_manifest: dataset_manifest.json exists (6,032 bytes) ✓
 - [INFO] ✓ artifact_exists:label_dictionary: label_dictionary.json exists (3,444 bytes) ✓
 - [INFO] ✓ artifact_exists:dataset_contract: phase5_dataset_contract.yaml exists (4,444 bytes) ✓
 - [INFO] ✓ artifact_exists:leakage_report: leakage_report.md exists (3,759 bytes) ✓
 - [INFO] ✓ artifact_exists:split_summary: split_summary.md exists (2,947 bytes) ✓
-- [INFO] ✓ row_count_consistency: training_dataset and fold_assignments both have 15931 rows ✓
+- [INFO] ✓ row_count_consistency: training_dataset and fold_assignments both have 15929 rows ✓
 - [INFO] ✓ rtf_unit_presence: All RTF units present: ['set1::bearing_3', 'set1::bearing_4', 'set2::bearing_1', 'set3::bearing_3'] ✓
 - [INFO] ✓ label_completeness: All rul_minutes values are non-null in training_dataset ✓
 - [INFO] ✓ fold_assignment_complete:fold_1_role: All rows have fold_1_role assignments ✓

@@ -99,6 +99,14 @@ datasets:
         bearing_3: {channels: [3], channel_axes: {3: X}, status: rtf, failure_mode: outer_race}
         bearing_4: {channels: [4], channel_axes: {4: X}, status: censored}
 
+data_validation:
+  # A recording whose LOUDEST channel has an RMS below this is dead (sensors or
+  # rig already off) and is excluded before labelling. In NASA IMS Sets 1-3 the
+  # two dead Set 2 recordings peak at 0.002 and 0.004, while the quietest channel
+  # of any live recording is above 0.047, so 0.01 separates them with wide margin.
+  dead_sensor_rms_threshold: 0.01
+  excluded_recordings_output: "reports/excluded_recordings.csv"
+
 signal_analysis:
   sampling_rate_hz: 20000
   samples_per_file: 20480
@@ -228,8 +236,8 @@ decision_engine:
   #     the fault progresses to the HIGH/CRITICAL region.
   #     Source: F7 Reliability P-F interval guide (as above).
   #
-  # With median-baseline predictions (~14,726 min), these thresholds produce
-  # MEDIUM risk → SCHEDULE_MAINTENANCE, which is the expected demonstration output.
+  # With the current mean-baseline predictions (17,617 to 25,047 min, see
+  # reports/decision_report.md), these thresholds produce MEDIUM or LOW risk only.
   #
   # Ordering constraint enforced at runtime: critical < high < medium < low
   # Pipeline raises FATAL if any value is null (architecture §9d, DV1).
@@ -260,8 +268,8 @@ decision_engine:
     # above, this is a data-consistency diagnostic (are the two channels on
     # the same bearing agreeing?), not a maintenance-lead-time decision, so
     # no external reliability-engineering standard directly applies. Current
-    # value is grounded internally instead: ~43% of the Phase 6 mean MAE
-    # (11,530 min) — i.e. a channel disagreement of this size is comparable
+    # value is grounded internally instead: ~30% of the Phase 6 mean MAE
+    # (16,542 min) — i.e. a channel disagreement of this size is comparable
     # to the model's own baseline error budget, a reasonable (but still
     # unvalidated) signal that the disagreement reflects real sensor/asset
     # inconsistency rather than ordinary prediction noise.
@@ -350,7 +358,7 @@ model_dev:
     lightgbm: false            # intentionally excluded — architecture §8.2
     catboost: false            # intentionally excluded — architecture §8.2
 
-  # Fixed, documented, sensible defaults (architecture §9 — no tuning on n=2 by default)
+  # Fixed, documented, sensible defaults (architecture §9 — no tuning at this sample size)
   model_params:
     random_forest:
       n_estimators: 200
@@ -362,6 +370,31 @@ model_dev:
       learning_rate: 0.05
       subsample: 0.8
       colsample_bytree: 0.8
+
+  # Quantile candidates pre-registered in docs/preregistration/ED-008.md.
+  # Do not change or tune these in response to results.
+  ed008:
+    # Stage 6 stops if its inputs are not the ones the pre-registration names.
+    sha256:
+      training_dataset: "2a58fb450aa5c518095ec05b22ff0b2188fe8e69faf99563e3d0cf3491f88bf9"
+      fold_assignments: "fbe44655fdc029bbe9389345a7d7e1e8362d97879345c56e702fd6984ec31a9f"
+    candidates:
+      gbr_q:
+        loss: quantile
+        alpha: 0.2
+        n_estimators: 200
+        max_depth: 4
+        learning_rate: 0.05
+        subsample: 0.8
+        max_features: 0.8
+      xgboost_q:
+        objective: "reg:quantileerror"
+        quantile_alpha: 0.2
+        n_estimators: 200
+        max_depth: 4
+        learning_rate: 0.05
+        subsample: 0.8
+        colsample_bytree: 0.8
 
   preprocessing:
     scaler: standard
@@ -389,32 +422,19 @@ model_dev:
     report_asymmetry: true
     top_n_residuals: 10                    # largest-residual inspection target (architecture §10.6)
 
-  # Operationalizes architecture §7b Model Promotion Criteria
+  # Promotion rules pre-registered in docs/preregistration/ED-007.md.
+  # Do not change these in response to results.
   promotion:
-    equivalence_margin_minutes: 30.0            # MAE delta below this = "not meaningfully different"
-    complexity_justification_multiplier: 1.5    # a more complex model must beat the margin by this factor
+    max_late_prediction_rate: 0.5        # G2: cap on the late-prediction rate, applied to every rig run
+    equivalence_margin_minutes: 30.0     # near-failure MAE within this of the best => prefer the simpler model
 
-  # Operationalizes architecture §10.5 Overfitting Policy
-  #
-  # NOTE (n=1 training-fold recalibration): under Leave-One-Bearing-Out with only
-  # two run-to-failure units, each fold trains on a SINGLE bearing. Any flexible
-  # learner can nearly interpolate one trajectory, driving train_mae toward 0 and
-  # the train/test ratio toward 0. The ratio is therefore a conservative diagnostic,
-  # not a discriminating gate, for this fold structure. The binding promotion
-  # constraint is the "beat both naive baselines on EVERY fold" rule (see
-  # model_selection.py) — a model that wins on one bearing but loses on the other
-  # is not promoted. Threshold raised from 0.3 to 0.85 ("train error not more than
-  # 15% better than test error") so the flag reflects the recalibrated policy; the
-  # gate is not the sole reason candidates are rejected. See ENGINEERING_DECISIONS.md.
+  # Reported as warnings only; not a promotion gate under ED-007.
   overfitting_policy:
     train_test_ratio_threshold: 0.85       # train_mae / test_mae below this => overfitting WARNING flag
 
-  # Operationalizes architecture §8.3 Best Model selection hierarchy
+  # Reported as a warning only; not a promotion gate under ED-007.
   selection:
-    metric: mae
-    must_beat_baselines: true
-    instability_ratio_threshold: 2.0       # max(fold_mae)/min(fold_mae) above this => unstable, deprioritized
-    tie_breaker: simpler_model
+    instability_ratio_threshold: 2.0       # max(fold_mae)/min(fold_mae) above this => flagged unstable
 
   refit_for_handoff:
     enabled: true
@@ -426,6 +446,7 @@ model_dev:
   output_paths:
     model_dir: "models"
     model_predictions: "reports/model_predictions.parquet"
+    fold_predictions: "reports/fold_predictions_ED-008.parquet"
     model_contract: "reports/phase6_model_contract.yaml"
     evaluation_report: "reports/evaluation_report.md"
     model_selection_report: "reports/model_selection_report.md"

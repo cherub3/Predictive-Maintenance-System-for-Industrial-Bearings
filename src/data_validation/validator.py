@@ -18,6 +18,7 @@ import numpy as np
 from pathlib import Path
 from typing import Any, Dict, List
 
+from src.data_validation.exclusions import EXCLUSION_COLUMNS, get_exclusion_list_path
 from src.config import get_all_dataset_ids, get_dataset_config, get_rtf_units, load_config
 from src.logger import setup_logger
 from src.utils import ensure_directory_exists
@@ -42,6 +43,10 @@ class DataValidator:
 
         # Output stores
         self.findings: List[Dict[str, Any]] = []
+        self.excluded_recordings: List[Dict[str, Any]] = []
+        self.dead_sensor_rms_threshold = float(
+            config["data_validation"]["dead_sensor_rms_threshold"]
+        )
 
         # Prepare timestamp series
         self.df["dt"] = pd.to_datetime(self.df["timestamp"])
@@ -61,6 +66,7 @@ class DataValidator:
             "NaN Values": 0,
             "Infinite Values": 0,
             "Chronology Violations": 0,
+            "Dead-Sensor Recordings Excluded": 0,
             "Parser Failures": len(self.df[self.df["parser_status"] != "Success"]),
             "Metadata Records Generated": len(self.df),
         }
@@ -184,6 +190,8 @@ class DataValidator:
                         "May cause unhandled exceptions in ML algorithms."
                     )
 
+                self._check_dead_sensor(row, data)
+
                 # bearing_1 always occupies the first N columns of a file, where N
                 # is however many channels it's assigned in the dataset registry
                 # (2 for paired_xy datasets, 1 for single_axis datasets).
@@ -210,6 +218,33 @@ class DataValidator:
                     f"Combined dataset overall mean for Bearing 1 = {overall_b1_mean:.5f}",
                     "May influence downstream statistical analysis."
                 )
+
+    def _check_dead_sensor(self, row: pd.Series, data: pd.DataFrame) -> None:
+        """Exclude a recording when even its loudest channel is below the RMS threshold."""
+        max_rms = float(np.sqrt((data ** 2).mean()).max())
+        if not max_rms < self.dead_sensor_rms_threshold:
+            return
+
+        reason = (
+            f"dead sensor: loudest channel RMS {max_rms:.6f} is below "
+            f"threshold {self.dead_sensor_rms_threshold}"
+        )
+        self.logger.warning(f"[{row['dataset_id']}] Excluding {row['filename']}: {reason}")
+        self.stats["Dead-Sensor Recordings Excluded"] += 1
+        self.excluded_recordings.append({
+            "dataset_id": row["dataset_id"],
+            "filename": row["filename"],
+            "timestamp": row["timestamp"],
+            "max_channel_rms": max_rms,
+            "rms_threshold": self.dead_sensor_rms_threshold,
+            "reason": reason,
+        })
+        self._add_finding(
+            f"[{row['dataset_id']}] Dead-sensor recording excluded",
+            "High",
+            f"File {row['filename']}: {reason}.",
+            "Would mislabel the failure time; excluded from labels, models and decisions."
+        )
 
     def define_ml_risks(self) -> None:
         """Documents structural dataset risks."""
@@ -254,6 +289,10 @@ def generate_reports(validator: DataValidator, report_dir: Path) -> None:
         findings_df.to_csv(report_dir / "risk_register.csv", index=False)
     else:
         pd.DataFrame(columns=["Observation", "Severity", "Evidence", "Potential Downstream Impact", "Status"]).to_csv(report_dir / "quality_flags.csv", index=False)
+
+    pd.DataFrame(validator.excluded_recordings, columns=EXCLUSION_COLUMNS).to_csv(
+        get_exclusion_list_path(validator.config), index=False
+    )
 
     stats_df = pd.DataFrame([validator.stats])
     stats_df.to_csv(report_dir / "validation_summary.csv", index=False)
@@ -304,6 +343,7 @@ def generate_reports(validator: DataValidator, report_dir: Path) -> None:
 - **NaN Values:** {validator.stats["NaN Values"]}
 - **Infinite Values:** {validator.stats["Infinite Values"]}
 - **Chronology Violations:** {validator.stats["Chronology Violations"]}
+- **Dead-Sensor Recordings Excluded:** {validator.stats["Dead-Sensor Recordings Excluded"]}
 - **Parser Failures:** {validator.stats["Parser Failures"]}
 - **Metadata Records Generated:** {validator.stats["Metadata Records Generated"]}
 
@@ -313,7 +353,8 @@ def generate_reports(validator: DataValidator, report_dir: Path) -> None:
 2. **Chronology Validation**: Verified timestamp intervals within each dataset (5→10 min for
    Set 1's first 43 files, 10 min throughout for Set 2/Set 3, per the documented recording cadence).
 3. **Integrity Validation**: Confirmed parser success rates.
-4. **Signal Validation**: Read raw arrays to detect missing (NaN) or infinite values.
+4. **Signal Validation**: Read raw arrays to detect missing (NaN) or infinite values, and
+   exclude dead-sensor recordings (loudest channel RMS below {validator.dead_sensor_rms_threshold}).
 5. **Duplicate Detection**: Evaluated identical hashes globally and identical timestamps within
    each dataset.
 6. **Risk Assessment**: Documented chronological and structural biases across all datasets.
@@ -382,7 +423,7 @@ def main() -> None:
     parquet_path = processed_dir / "metadata.parquet"
     if not parquet_path.exists():
         logger.error("Phase 1 metadata.parquet missing. Run Phase 1 first.")
-        return
+        raise FileNotFoundError(f"{parquet_path} missing. Run Phase 1 first.")
 
     try:
         logger.info("Loading Phase 1 metadata...")

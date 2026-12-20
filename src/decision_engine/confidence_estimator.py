@@ -2,12 +2,12 @@
 
 Architecture §7.5 and §11. Three factors applied in sequence:
   1. Model-type modifier (from config)
-  2. n=2 penalty (mandatory when n2_caveat is True)
+  2. Small-sample penalty (mandatory when n2_caveat is True)
   3. Boundary-proximity downgrade (when RUL is near a threshold)
 
 Confidence is categorical (HIGH / MEDIUM / LOW) — not a calibrated probability.
 Architecture §11a explains why numerical probabilities are not scientifically
-supportable for n=2 training corpora.
+supportable for a corpus of only four run-to-failure bearings.
 """
 
 import logging
@@ -90,14 +90,14 @@ def estimate_confidence(
 
     Applies factors in the fixed order defined by architecture §7.5a:
       1. Model-type modifier
-      2. n=2 penalty
+      2. Small-sample penalty
       3. Boundary-proximity downgrade
     Floor at LOW.
 
     Args:
         rul_minutes: The aggregated (min across channels) predicted RUL.
         model_type: Model type string from Phase 6 contract.
-        n2_caveat: Whether the n=2 caveat is declared.
+        n2_caveat: Whether the small-sample caveat is declared.
         thresholds: Validated threshold dict.
         config: Full project configuration dict.
         logger: Pipeline logger.

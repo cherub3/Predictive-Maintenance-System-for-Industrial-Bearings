@@ -346,5 +346,457 @@
         }
       }
     }
+  },
+  {
+    "experiment_id": "exp_ea9a55b12542_seed42",
+    "config_fingerprint": "ea9a55b12542462801efe6f67b33bbd119df0e48805516be827653dec355305e",
+    "random_seed": 42,
+    "git_commit": "a9f32ff",
+    "upstream_dataset_version": "1.0",
+    "upstream_dataset_fingerprint": "a2277f14de03babc16c5aecde6a2b366ee117b3b45100b96c8b7a2b1f4f345bf",
+    "evaluation_summary": {
+      "mean": {
+        "mean_mae": 16541.728484277304,
+        "mae_spread": 6209.270627643897,
+        "stability_ratio": 1.458931552117147
+      },
+      "median": {
+        "mean_mae": 16151.918612678133,
+        "mae_spread": 8794.433665307457,
+        "stability_ratio": 1.6914900520401974
+      },
+      "linear": {
+        "mean_mae": 18197.63992588581,
+        "mae_spread": 12386.02419928531,
+        "stability_ratio": 2.0123874876638306
+      },
+      "random_forest": {
+        "mean_mae": 12932.368282414674,
+        "mae_spread": 5258.021277507423,
+        "stability_ratio": 1.5155261171951377
+      },
+      "xgboost": {
+        "mean_mae": 12516.93531122258,
+        "mae_spread": 7715.174280955607,
+        "stability_ratio": 2.016549782641917
+      }
+    },
+    "selected_model": "mean",
+    "hyperparameter_search": {
+      "random_forest": {
+        "fold_1": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_2": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_3": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_4": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        }
+      },
+      "xgboost": {
+        "fold_1": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_2": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_3": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_4": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        }
+      }
+    }
+  },
+  {
+    "experiment_id": "exp_ad8f58d22f9b_seed42",
+    "config_fingerprint": "ad8f58d22f9b774679b8257c7180d6b48eee7144cb2d0d5b265ef684b9c6bc93",
+    "random_seed": 42,
+    "git_commit": "4b67bf2",
+    "upstream_dataset_version": "1.0",
+    "upstream_dataset_fingerprint": "a2277f14de03babc16c5aecde6a2b366ee117b3b45100b96c8b7a2b1f4f345bf",
+    "evaluation_summary": {
+      "mean": {
+        "mean_mae": 16541.728484277304,
+        "mae_spread": 6209.270627643897,
+        "stability_ratio": 1.458931552117147
+      },
+      "median": {
+        "mean_mae": 16151.918612678133,
+        "mae_spread": 8794.433665307457,
+        "stability_ratio": 1.6914900520401974
+      },
+      "linear": {
+        "mean_mae": 17879.031297019337,
+        "mae_spread": 12337.581306339178,
+        "stability_ratio": 2.010919771301588
+      },
+      "random_forest": {
+        "mean_mae": 12932.368282414674,
+        "mae_spread": 5258.021277507423,
+        "stability_ratio": 1.5155261171951377
+      },
+      "xgboost": {
+        "mean_mae": 12506.950535128128,
+        "mae_spread": 7722.275502130327,
+        "stability_ratio": 2.0185698628301356
+      }
+    },
+    "selected_model": "mean",
+    "hyperparameter_search": {
+      "random_forest": {
+        "fold_1": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_2": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_3": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_4": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        }
+      },
+      "xgboost": {
+        "fold_1": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_2": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_3": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_4": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        }
+      }
+    }
+  },
+  {
+    "experiment_id": "exp_b0d44590fb28_seed42",
+    "config_fingerprint": "b0d44590fb289ba424473000e20510a771a52a9457d623de7a2395e2f9963db5",
+    "random_seed": 42,
+    "git_commit": "6bcd60d",
+    "upstream_dataset_version": "1.0",
+    "upstream_dataset_fingerprint": "a2277f14de03babc16c5aecde6a2b366ee117b3b45100b96c8b7a2b1f4f345bf",
+    "evaluation_summary": {
+      "mean": {
+        "mean_mae": 16541.728484277304,
+        "mae_spread": 6209.270627643897,
+        "stability_ratio": 1.458931552117147
+      },
+      "median": {
+        "mean_mae": 16151.918612678133,
+        "mae_spread": 8794.433665307457,
+        "stability_ratio": 1.6914900520401974
+      },
+      "linear": {
+        "mean_mae": 17879.031297019337,
+        "mae_spread": 12337.581306339178,
+        "stability_ratio": 2.010919771301588
+      },
+      "random_forest": {
+        "mean_mae": 12932.368282414674,
+        "mae_spread": 5258.021277507423,
+        "stability_ratio": 1.5155261171951377
+      },
+      "xgboost": {
+        "mean_mae": 12506.950535128128,
+        "mae_spread": 7722.275502130327,
+        "stability_ratio": 2.0185698628301356
+      },
+      "gbr_q": {
+        "mean_mae": 9578.093421786973,
+        "mae_spread": 11836.558318253074,
+        "stability_ratio": 4.754389198286476
+      },
+      "xgboost_q": {
+        "mean_mae": 9878.649067766197,
+        "mae_spread": 11859.61676099388,
+        "stability_ratio": 4.208494312901023
+      }
+    },
+    "selected_model": "mean",
+    "hyperparameter_search": {
+      "random_forest": {
+        "fold_1": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_2": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_3": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_4": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        }
+      },
+      "xgboost": {
+        "fold_1": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_2": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_3": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_4": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        }
+      },
+      "gbr_q": {
+        "fold_1": {
+          "enabled": false,
+          "selected_params": {
+            "loss": "quantile",
+            "alpha": 0.2,
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "max_features": 0.8
+          }
+        },
+        "fold_2": {
+          "enabled": false,
+          "selected_params": {
+            "loss": "quantile",
+            "alpha": 0.2,
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "max_features": 0.8
+          }
+        },
+        "fold_3": {
+          "enabled": false,
+          "selected_params": {
+            "loss": "quantile",
+            "alpha": 0.2,
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "max_features": 0.8
+          }
+        },
+        "fold_4": {
+          "enabled": false,
+          "selected_params": {
+            "loss": "quantile",
+            "alpha": 0.2,
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "max_features": 0.8
+          }
+        }
+      },
+      "xgboost_q": {
+        "fold_1": {
+          "enabled": false,
+          "selected_params": {
+            "objective": "reg:quantileerror",
+            "quantile_alpha": 0.2,
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_2": {
+          "enabled": false,
+          "selected_params": {
+            "objective": "reg:quantileerror",
+            "quantile_alpha": 0.2,
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_3": {
+          "enabled": false,
+          "selected_params": {
+            "objective": "reg:quantileerror",
+            "quantile_alpha": 0.2,
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_4": {
+          "enabled": false,
+          "selected_params": {
+            "objective": "reg:quantileerror",
+            "quantile_alpha": 0.2,
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        }
+      }
+    }
   }
 ]

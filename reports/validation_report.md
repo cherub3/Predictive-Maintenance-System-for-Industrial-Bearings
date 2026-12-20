@@ -11,15 +11,15 @@
 
 | Check | Severity | Result | Detail |
 |-------|----------|--------|--------|
-| artifact_exists:rul_labels | INFO | PASS ✓ | rul_labels.parquet exists (245,333 bytes) ✓ |
-| artifact_exists:training_dataset | INFO | PASS ✓ | training_dataset.parquet exists (2,369,951 bytes) ✓ |
-| artifact_exists:fold_assignments | INFO | PASS ✓ | fold_assignments.parquet exists (91,120 bytes) ✓ |
+| artifact_exists:rul_labels | INFO | PASS ✓ | rul_labels.parquet exists (244,736 bytes) ✓ |
+| artifact_exists:training_dataset | INFO | PASS ✓ | training_dataset.parquet exists (2,370,951 bytes) ✓ |
+| artifact_exists:fold_assignments | INFO | PASS ✓ | fold_assignments.parquet exists (91,104 bytes) ✓ |
 | artifact_exists:dataset_manifest | INFO | PASS ✓ | dataset_manifest.json exists (6,032 bytes) ✓ |
 | artifact_exists:label_dictionary | INFO | PASS ✓ | label_dictionary.json exists (3,444 bytes) ✓ |
 | artifact_exists:dataset_contract | INFO | PASS ✓ | phase5_dataset_contract.yaml exists (4,444 bytes) ✓ |
 | artifact_exists:leakage_report | INFO | PASS ✓ | leakage_report.md exists (3,759 bytes) ✓ |
 | artifact_exists:split_summary | INFO | PASS ✓ | split_summary.md exists (2,947 bytes) ✓ |
-| row_count_consistency | INFO | PASS ✓ | training_dataset and fold_assignments both have 15931 rows ✓ |
+| row_count_consistency | INFO | PASS ✓ | training_dataset and fold_assignments both have 15929 rows ✓ |
 | rtf_unit_presence | INFO | PASS ✓ | All RTF units present: ['set1::bearing_3', 'set1::bearing_4', 'set2::bearing_1', 'set3::bearing_3'] ✓ |
 | label_completeness | INFO | PASS ✓ | All rul_minutes values are non-null in training_dataset ✓ |
 | fold_assignment_complete:fold_1_role | INFO | PASS ✓ | All rows have fold_1_role assignments ✓ |

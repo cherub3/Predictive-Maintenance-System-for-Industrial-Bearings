@@ -7,10 +7,10 @@ consumer_expectations:
   treat_performance_as_n2_estimate_not_fleet_sla: true
 error_analysis_summary:
   bias_direction: over_predicts_late_warning
-  mean_signed_error_minutes: 4262.307285995652
+  mean_signed_error_minutes: 4266.5228407016475
 experiment:
-  config_fingerprint: ea9a55b12542462801efe6f67b33bbd119df0e48805516be827653dec355305e
-  experiment_id: exp_ea9a55b12542_seed42
+  config_fingerprint: b0d44590fb289ba424473000e20510a771a52a9457d623de7a2395e2f9963db5
+  experiment_id: exp_b0d44590fb28_seed42
   random_seed: 42
 feature_importance:
   top_permutation_ranked_features: []
@@ -23,9 +23,9 @@ limitations:
   n_rtf_units: 4
   operating_regime: constant
 model:
-  fold_models_path: models\exp_ea9a55b12542_seed42\model.pkl
-  model_fingerprint: 551236c0678b6ba065f55dbac02568e7a1def7a6fbc65ce0484368412a913e60
-  path: models\exp_ea9a55b12542_seed42\refit_model.pkl
+  fold_models_path: models\exp_b0d44590fb28_seed42\model.pkl
+  model_fingerprint: bee21cf84f65a0a9081dab808f200f874e326410ce3df7f84906199728a1c027
+  path: models\exp_b0d44590fb28_seed42\refit_model.pkl
   preprocessing:
     fit_scope: train_fold_only
     imputer: median
@@ -38,8 +38,8 @@ model:
     - set3::bearing_3
   type: mean
 performance:
-  mae_spread_minutes: 6200.403258444183
-  mean_mae_minutes: 16538.847055953163
+  mae_spread_minutes: 6209.270627643897
+  mean_mae_minutes: 16541.728484277304
   n2_caveat: true
   n2_caveat_text: With only 4 RTF units, LOBO CV produces 4 evaluation data points.
     Performance estimates cannot carry classical confidence intervals. Results should
@@ -47,37 +47,37 @@ performance:
   per_fold:
     fold_1:
       late_prediction_rate: 0.7161410018552876
-      mae: 13528.7077103121
-      near_failure_mae: 24451.13258080819
-      r2: -0.17969509201671774
-      rmse: 15320.786077965382
-      signed_error: 5979.491736731628
+      mae: 13529.840341112385
+      near_failure_mae: 24453.752700985664
+      r2: -0.17985260570206685
+      rmse: 15321.808864677452
+      signed_error: 5982.111856909106
       test_bearing: set1::bearing_3
     fold_2:
       late_prediction_rate: 0.7161410018552876
-      mae: 13528.7077103121
-      near_failure_mae: 24451.13258080819
-      r2: -0.17969509201671774
-      rmse: 15320.786077965382
-      signed_error: 5979.491736731628
+      mae: 13529.840341112385
+      near_failure_mae: 24453.752700985664
+      r2: -0.17985260570206685
+      rmse: 15321.808864677452
+      signed_error: 5982.111856909106
       test_bearing: set1::bearing_4
     fold_3:
       late_prediction_rate: 1.0
-      mae: 19729.110968756282
+      mae: 19739.110968756282
       near_failure_mae: 23924.110968756286
-      r2: -48.23991443793207
-      rmse: 19932.55154976818
-      signed_error: 19729.110968756282
+      r2: -48.48572544720486
+      rmse: 19941.627988629072
+      signed_error: 19739.110968756282
       test_bearing: set2::bearing_1
     fold_4:
       late_prediction_rate: 0.2720227739996837
-      mae: 19368.86183443217
-      near_failure_mae: 16895.362586733274
-      r2: -0.621613709012016
-      rmse: 23643.99322756173
-      signed_error: -14638.865298236933
+      mae: 19368.122286128168
+      near_failure_mae: 16896.984565202307
+      r2: -0.621475967708291
+      rmse: 23642.989035381073
+      signed_error: -14637.243319767907
       test_bearing: set3::bearing_3
-  stability_ratio: 1.4583145257634622
+  stability_ratio: 1.458931552117147
 prediction_schema:
   grain:
   - unit_id
@@ -103,13 +103,13 @@ prediction_schema:
   output_dtype: float
   units: minutes
 producer:
-  config_fingerprint: ea9a55b12542462801efe6f67b33bbd119df0e48805516be827653dec355305e
-  git_commit: unknown
+  config_fingerprint: b0d44590fb289ba424473000e20510a771a52a9457d623de7a2395e2f9963db5
+  git_commit: 6bcd60d
   module: model_dev
   phase: '6'
 schema_version: '1.0'
 versioning:
-  experiment_id: exp_ea9a55b12542_seed42
+  experiment_id: exp_b0d44590fb28_seed42
   model_version: '1.0'
   upstream_contract_schema_version: '1.0'
   upstream_dataset_version: '1.0'

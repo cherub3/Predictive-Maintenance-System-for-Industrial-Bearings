@@ -1,5 +1,7 @@
 # Phase 8 — Implementation Report
 
+> **Historical document.** Written when the project used only NASA IMS Set 1, which has two failed bearings. Statements such as "n=2" and "two folds" were correct then. The system now uses four failed bearings from Sets 1-3, with three training bearings per fold. Current results: ../README.md.
+
 ## 1. Implementation Summary
 The Phase 8 Dashboard & Decision Support System was successfully implemented using Streamlit as a unified, state-managed presentation layer. The implementation strictly adheres to the frozen `PHASE_8_ARCHITECTURE.md`, enforcing persona-based progressive disclosure, strict validation fail-closed behaviors, and seamless cross-page synchronization without modifying or reinterpreting frozen engineering artifacts.
 

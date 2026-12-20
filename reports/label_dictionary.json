@@ -106,10 +106,10 @@
       "max_rul_minutes": 49653.53333333333
     },
     "set2::bearing_1": {
-      "total_life_minutes": 9830.0,
-      "total_cycles": 984,
+      "total_life_minutes": 9810.0,
+      "total_cycles": 982,
       "min_rul_minutes": 0.0,
-      "max_rul_minutes": 9830.0
+      "max_rul_minutes": 9810.0
     },
     "set3::bearing_3": {
       "total_life_minutes": 64385.15,

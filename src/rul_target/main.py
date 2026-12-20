@@ -25,6 +25,7 @@ from src.constants import (
     EXIT_SUCCESS,
     PROJECT_ROOT,
 )
+from src.data_validation.exclusions import drop_excluded_recordings, load_excluded_recordings
 from src.logger import setup_logger
 from src.rul_target.contract_generator import build_phase6_contract, save_phase6_contract
 from src.rul_target.dataset_builder import build_training_dataset, save_training_dataset
@@ -243,6 +244,12 @@ def run_rul_target_pipeline() -> int:
         feature_store["unit_id"] = feature_store["dataset_id"] + "::" + feature_store["bearing_id"]
 
         logger.info("  Feature store loaded: %d rows, %d columns", len(feature_store), len(feature_store.columns))
+
+        # Dead recordings must go before t_fail = max(timestamp) is computed, or a
+        # powered-off sensor would define the moment of failure.
+        feature_store = drop_excluded_recordings(
+            feature_store, load_excluded_recordings(config), logger
+        )
 
         # ──────────────────────────────────────────────────────────────
         # Step 2 — Temporal integrity validation

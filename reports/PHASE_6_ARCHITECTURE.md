@@ -1,5 +1,7 @@
 # Phase 6 Architecture — Model Development & Evaluation
 
+> **Historical document.** Written when the project used only NASA IMS Set 1, which has two failed bearings. Statements such as "n=2" and "two folds" were correct then. The system now uses four failed bearings from Sets 1-3, with three training bearings per fold. Current results: ../README.md.
+
 **Status:** ARCHITECTURE ONLY — NO IMPLEMENTATION
 **Phase:** 6 — Model Development & Evaluation
 **Architecture Version:** 1.1

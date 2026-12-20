@@ -1,10 +1,10 @@
 {
   "phase": "6",
   "model_version": "1.0",
-  "experiment_id": "exp_ea9a55b12542_seed42",
-  "config_fingerprint": "ea9a55b12542462801efe6f67b33bbd119df0e48805516be827653dec355305e",
+  "experiment_id": "exp_b0d44590fb28_seed42",
+  "config_fingerprint": "b0d44590fb289ba424473000e20510a771a52a9457d623de7a2395e2f9963db5",
   "random_seed": 42,
-  "git_commit": "unknown",
+  "git_commit": "6bcd60d",
   "environment": {
     "scikit-learn": "1.9.0",
     "xgboost": "3.2.0",
@@ -15,39 +15,49 @@
   "selected_model": "mean",
   "selection_resolved_at_priority": 0,
   "selection_resolved_by": "demotion_fallback",
-  "model_fingerprint": "3d17fcab1aa84405a303a79e9103a5e2853ee252e95d3150c4426a0f281b95f5",
-  "refit_model_fingerprint": "551236c0678b6ba065f55dbac02568e7a1def7a6fbc65ce0484368412a913e60",
+  "model_fingerprint": "6a801e8e4f474a355be8f386db3035c22c252de2879476c9126313d954431967",
+  "refit_model_fingerprint": "bee21cf84f65a0a9081dab808f200f874e326410ce3df7f84906199728a1c027",
   "model_evaluations_summary": {
     "mean": {
-      "mean_mae": 16538.847055953163,
-      "mae_spread": 6200.403258444183,
-      "stability_ratio": 1.4583145257634622
+      "mean_mae": 16541.728484277304,
+      "mae_spread": 6209.270627643897,
+      "stability_ratio": 1.458931552117147
     },
     "median": {
-      "mean_mae": 16149.827225783923,
-      "mae_spread": 8798.013386747309,
-      "stability_ratio": 1.6918067902016014
+      "mean_mae": 16151.918612678133,
+      "mae_spread": 8794.433665307457,
+      "stability_ratio": 1.6914900520401974
     },
     "linear": {
-      "mean_mae": 18125.026875047777,
-      "mae_spread": 12347.152809515805,
-      "stability_ratio": 2.019250013906974
+      "mean_mae": 17879.031297019337,
+      "mae_spread": 12337.581306339178,
+      "stability_ratio": 2.010919771301588
     },
     "random_forest": {
-      "mean_mae": 13218.448002471021,
-      "mae_spread": 7564.251718815985,
-      "stability_ratio": 1.771328990899209
+      "mean_mae": 12932.368282414674,
+      "mae_spread": 5258.021277507423,
+      "stability_ratio": 1.5155261171951377
     },
     "xgboost": {
-      "mean_mae": 12589.373702662035,
-      "mae_spread": 8031.965731251657,
-      "stability_ratio": 2.0456658729292987
+      "mean_mae": 12506.950535128128,
+      "mae_spread": 7722.275502130327,
+      "stability_ratio": 2.0185698628301356
+    },
+    "gbr_q": {
+      "mean_mae": 9578.093421786973,
+      "mae_spread": 11836.558318253074,
+      "stability_ratio": 4.754389198286476
+    },
+    "xgboost_q": {
+      "mean_mae": 9878.649067766197,
+      "mae_spread": 11859.61676099388,
+      "stability_ratio": 4.208494312901023
     }
   },
   "upstream_lineage": {
     "phase5_contract_version": "1.0",
     "phase5_dataset_version": "1.0",
-    "phase5_config_fingerprint": "c7d806aa69e43ff0bf7fdd90ddd3b3dc6f0030f1f7adba86d23133bf69391db4"
+    "phase5_config_fingerprint": "a2277f14de03babc16c5aecde6a2b366ee117b3b45100b96c8b7a2b1f4f345bf"
   },
   "statistical_limitations": {
     "caveat": "With only 4 RTF units, LOBO CV produces 4 evaluation data points. Performance estimates cannot carry classical confidence intervals. Results should be interpreted as methodology validation, not fleet-level guarantees.",

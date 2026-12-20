@@ -53,7 +53,7 @@ def score_unlabelled_bearing(
         logger: Pipeline logger.
         model_type: Selected Phase 6 model type (drives confidence + the constant
             predictor warning).
-        n2_caveat: Whether the n=2 caveat applies (always True for this dataset).
+        n2_caveat: Whether the small-sample caveat applies (always True for this dataset).
 
     Returns:
         A recommendation dict using the same field names as recommendations.parquet,

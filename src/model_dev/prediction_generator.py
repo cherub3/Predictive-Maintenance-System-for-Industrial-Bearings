@@ -46,6 +46,14 @@ def generate_predictions(cv_results: CVResults, selected_model_name: str, logger
     return predictions
 
 
+def generate_all_fold_predictions(cv_results: CVResults, logger: logging.Logger) -> pd.DataFrame:
+    """Held-out predictions of every model, with a `model` column (ED-008 section 6)."""
+    return pd.concat(
+        [generate_predictions(cv_results, name, logger).assign(model=name) for name in cv_results.model_order],
+        ignore_index=True,
+    )
+
+
 def save_predictions(predictions: pd.DataFrame, output_path: Path, logger: logging.Logger) -> None:
     """Atomically write `model_predictions.parquet`."""
     output_path.parent.mkdir(parents=True, exist_ok=True)

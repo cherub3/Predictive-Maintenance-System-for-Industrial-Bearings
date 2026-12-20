@@ -25,4 +25,4 @@ Each `raw/set*/` folder should contain the dataset's original per-interval ASCII
 
 ## Regenerating `data/processed/`
 
-`data/processed/` is pipeline output, not source data. Running the pipeline from `src/main.py` onward against a populated `data/raw/` regenerates it.
+`data/processed/` is pipeline output, not source data. Running `python -m src.run_all` against a populated `data/raw/` regenerates it.

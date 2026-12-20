@@ -9,7 +9,7 @@
 | FATAL | PASS | phase5_contract_entry_gate | Phase 5 contract validated on entry ✓ |
 | FATAL | PASS | unit_disjointness_and_preprocessing_scope | No bearing appears in both train and test roles for any model/fold ✓ |
 | FATAL | PASS | prediction_validity | All predictions are non-NaN and non-negative ✓ |
-| FATAL | PASS | selected_model_beats_baselines | Selected model is itself the baseline 'mean' (demotion-fallback outcome, resolved_by=demotion_fallback) — no non-baseline candidate individually cleared the §7b promotion ladder on this dataset. This is a documented, honest outcome, not a beat-baseline violation. |
+| FATAL | PASS | selected_model_passed_promotion_gates | No candidate passed the ED-007 gates; fallback 'mean' kept ✓ |
 | FATAL | PASS | contract_schema_matches_artifact | Contract prediction_schema matches registered feature columns ✓ |
 | FATAL | PASS | experiment_governance_fields | Experiment record has seed + config fingerprint ✓ |
 | WARNING | PASS | rmse_mae_gap_check | No large RMSE/MAE gap detected ✓ |

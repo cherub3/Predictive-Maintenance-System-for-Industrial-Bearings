@@ -1,4 +1,7 @@
 # Bearing Remaining Useful Life (RUL) Prediction & Maintenance Decision System
+
+> **Historical document.** Written when the project used only NASA IMS Set 1, which has two failed bearings. Statements such as "n=2" and "two folds" were correct then. The system now uses four failed bearings from Sets 1-3, with three training bearings per fold. Current results: README.md.
+
 ## Complete Technical & Business Project Report
 
 **Version:** 1.0 · **Date:** 2026-07-31 · **Author role:** Solution Architecture / Data Science / Engineering documentation, compiled directly from the repository at `Bearing Remaining-Useful-Life Prediction & Maintenance Decision System/`
