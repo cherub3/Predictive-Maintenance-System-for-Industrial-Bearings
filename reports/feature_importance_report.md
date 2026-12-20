@@ -4,6 +4,93 @@
 
 ---
 
+## xgboost
+
+### Permutation Importance (primary, out-of-sample)
+
+| Feature | Importance (mean MAE increase) |
+|---------|-------------------------------:|
+| fd_band_energy_1000_5000 | 1994.2665 |
+| trend_rms_variance | 126.9445 |
+| fd_spectral_entropy | 96.7238 |
+| fd_spectral_centroid | 63.9565 |
+| td_kurtosis | 50.4407 |
+| td_rms | 32.4900 |
+| env_bsf_energy | 27.5969 |
+| trend_rms_slope | 26.7704 |
+| fd_band_energy_0_1000 | 20.5657 |
+| env_bpfi_energy | -7.8261 |
+
+### Native Model Importance (cross-check)
+
+| Feature | Native Importance |
+|---------|-------------------:|
+| fd_band_energy_1000_5000 | 0.4282 |
+| td_rms | 0.1584 |
+| fd_band_energy_0_1000 | 0.0984 |
+| fd_spectral_entropy | 0.0807 |
+| td_kurtosis | 0.0683 |
+| fd_band_energy_5000_10000 | 0.0352 |
+| fd_spectral_centroid | 0.0311 |
+| trend_rms_variance | 0.0252 |
+| env_bsf_energy | 0.0186 |
+| td_crest_factor | 0.0163 |
+
+### SHAP Global Ranking (mean |SHAP|)
+
+| Feature | Mean |SHAP| |
+|---------|------------:|
+| fd_band_energy_1000_5000 | 16042.9043 |
+| fd_spectral_entropy | 3860.1748 |
+| td_kurtosis | 2655.3286 |
+| td_rms | 2553.5122 |
+| fd_band_energy_0_1000 | 1672.2108 |
+| fd_band_energy_5000_10000 | 1491.9873 |
+| fd_spectral_centroid | 873.1130 |
+| env_bsf_energy | 578.2410 |
+| trend_rms_slope | 435.5618 |
+| trend_rms_variance | 399.1017 |
+
+### SHAP Local Examples (near-failure region)
+
+- **set1::bearing_3** (fold fold_1, channel 5, actual RUL=1432.4 min): fd_band_energy_1000_5000=-22301.25, td_kurtosis=+7741.31, td_rms=-6168.57, fd_spectral_entropy=-3029.77, fd_band_energy_5000_10000=+2001.60
+- **set1::bearing_3** (fold fold_1, channel 5, actual RUL=1422.4 min): fd_band_energy_1000_5000=-21250.97, td_rms=-5824.64, td_kurtosis=+4860.67, fd_spectral_entropy=-2213.12, fd_band_energy_5000_10000=+1650.97
+- **set1::bearing_3** (fold fold_1, channel 5, actual RUL=772.4 min): fd_band_energy_1000_5000=-22725.03, td_kurtosis=+7844.05, td_rms=-6218.36, fd_spectral_entropy=-2993.72, fd_band_energy_5000_10000=+2047.70
+- **set1::bearing_3** (fold fold_1, channel 5, actual RUL=762.4 min): fd_band_energy_1000_5000=-22575.54, td_kurtosis=+8097.84, td_rms=-6201.50, fd_spectral_entropy=-2926.06, fd_band_energy_5000_10000=+2102.85
+- **set1::bearing_3** (fold fold_1, channel 5, actual RUL=752.4 min): fd_band_energy_1000_5000=-22703.12, td_kurtosis=+7822.85, td_rms=-6256.52, fd_spectral_entropy=-2949.52, fd_band_energy_5000_10000=+2084.44
+
+## gbr_q
+
+### Permutation Importance (primary, out-of-sample)
+
+| Feature | Importance (mean MAE increase) |
+|---------|-------------------------------:|
+| fd_band_energy_1000_5000 | 2122.9887 |
+| td_rms | 248.6875 |
+| td_kurtosis | 209.8430 |
+| fd_spectral_entropy | 128.1703 |
+| fd_band_energy_0_1000 | 44.7801 |
+| trend_rms_variance | 37.2970 |
+| fd_band_energy_5000_10000 | 30.9203 |
+| trend_rms_slope | 10.7849 |
+| env_bsf_energy | 7.3014 |
+| env_bpfi_energy | 3.6827 |
+
+### Native Model Importance (cross-check)
+
+| Feature | Native Importance |
+|---------|-------------------:|
+| fd_band_energy_1000_5000 | 0.4704 |
+| td_rms | 0.1151 |
+| fd_spectral_centroid | 0.1052 |
+| fd_band_energy_5000_10000 | 0.0747 |
+| fd_spectral_entropy | 0.0729 |
+| td_kurtosis | 0.0660 |
+| fd_band_energy_0_1000 | 0.0273 |
+| trend_rms_variance | 0.0150 |
+| td_crest_factor | 0.0140 |
+| env_bpfo_energy | 0.0130 |
+
 ## random_forest
 
 ### Permutation Importance (primary, out-of-sample)
@@ -59,60 +146,37 @@
 - **set1::bearing_3** (fold fold_1, channel 5, actual RUL=762.4 min): fd_band_energy_1000_5000=-23394.79, td_kurtosis=+5142.10, td_rms=-1205.93, td_crest_factor=-635.30, fd_band_energy_5000_10000=+537.37
 - **set1::bearing_3** (fold fold_1, channel 5, actual RUL=752.4 min): fd_band_energy_1000_5000=-23575.05, td_kurtosis=+4777.93, td_rms=-1139.17, td_crest_factor=-644.10, fd_band_energy_5000_10000=+521.91
 
-## xgboost
+## xgboost_q
 
 ### Permutation Importance (primary, out-of-sample)
 
 | Feature | Importance (mean MAE increase) |
 |---------|-------------------------------:|
-| fd_band_energy_1000_5000 | 1994.2665 |
-| trend_rms_variance | 126.9445 |
-| fd_spectral_entropy | 96.7238 |
-| fd_spectral_centroid | 63.9565 |
-| td_kurtosis | 50.4407 |
-| td_rms | 32.4900 |
-| env_bsf_energy | 27.5969 |
-| trend_rms_slope | 26.7704 |
-| fd_band_energy_0_1000 | 20.5657 |
-| env_bpfi_energy | -7.8261 |
+| fd_band_energy_1000_5000 | 1956.9271 |
+| td_rms | 257.6554 |
+| td_kurtosis | 198.9424 |
+| fd_spectral_entropy | 129.9864 |
+| trend_rms_variance | 118.7484 |
+| fd_band_energy_0_1000 | 28.4221 |
+| env_bsf_energy | 11.7914 |
+| trend_kurtosis_slope | 10.3682 |
+| trend_rms_slope | 7.3729 |
+| fd_spectral_centroid | 6.7017 |
 
 ### Native Model Importance (cross-check)
 
 | Feature | Native Importance |
 |---------|-------------------:|
-| fd_band_energy_1000_5000 | 0.4282 |
-| td_rms | 0.1584 |
-| fd_band_energy_0_1000 | 0.0984 |
-| fd_spectral_entropy | 0.0807 |
-| td_kurtosis | 0.0683 |
-| fd_band_energy_5000_10000 | 0.0352 |
-| fd_spectral_centroid | 0.0311 |
-| trend_rms_variance | 0.0252 |
-| env_bsf_energy | 0.0186 |
-| td_crest_factor | 0.0163 |
-
-### SHAP Global Ranking (mean |SHAP|)
-
-| Feature | Mean |SHAP| |
-|---------|------------:|
-| fd_band_energy_1000_5000 | 16042.9043 |
-| fd_spectral_entropy | 3860.1748 |
-| td_kurtosis | 2655.3286 |
-| td_rms | 2553.5122 |
-| fd_band_energy_0_1000 | 1672.2108 |
-| fd_band_energy_5000_10000 | 1491.9873 |
-| fd_spectral_centroid | 873.1130 |
-| env_bsf_energy | 578.2410 |
-| trend_rms_slope | 435.5618 |
-| trend_rms_variance | 399.1017 |
-
-### SHAP Local Examples (near-failure region)
-
-- **set1::bearing_3** (fold fold_1, channel 5, actual RUL=1432.4 min): fd_band_energy_1000_5000=-22301.25, td_kurtosis=+7741.31, td_rms=-6168.57, fd_spectral_entropy=-3029.77, fd_band_energy_5000_10000=+2001.60
-- **set1::bearing_3** (fold fold_1, channel 5, actual RUL=1422.4 min): fd_band_energy_1000_5000=-21250.97, td_rms=-5824.64, td_kurtosis=+4860.67, fd_spectral_entropy=-2213.12, fd_band_energy_5000_10000=+1650.97
-- **set1::bearing_3** (fold fold_1, channel 5, actual RUL=772.4 min): fd_band_energy_1000_5000=-22725.03, td_kurtosis=+7844.05, td_rms=-6218.36, fd_spectral_entropy=-2993.72, fd_band_energy_5000_10000=+2047.70
-- **set1::bearing_3** (fold fold_1, channel 5, actual RUL=762.4 min): fd_band_energy_1000_5000=-22575.54, td_kurtosis=+8097.84, td_rms=-6201.50, fd_spectral_entropy=-2926.06, fd_band_energy_5000_10000=+2102.85
-- **set1::bearing_3** (fold fold_1, channel 5, actual RUL=752.4 min): fd_band_energy_1000_5000=-22703.12, td_kurtosis=+7822.85, td_rms=-6256.52, fd_spectral_entropy=-2949.52, fd_band_energy_5000_10000=+2084.44
+| fd_band_energy_1000_5000 | 0.2684 |
+| td_rms | 0.1438 |
+| fd_spectral_entropy | 0.1095 |
+| fd_spectral_centroid | 0.1070 |
+| fd_band_energy_5000_10000 | 0.0819 |
+| td_kurtosis | 0.0572 |
+| fd_band_energy_0_1000 | 0.0468 |
+| trend_rms_variance | 0.0410 |
+| env_bpfo_energy | 0.0330 |
+| td_crest_factor | 0.0317 |
 
 ## linear
 

@@ -1,10 +1,10 @@
 {
   "phase": "6",
   "model_version": "1.0",
-  "experiment_id": "exp_ad8f58d22f9b_seed42",
-  "config_fingerprint": "ad8f58d22f9b774679b8257c7180d6b48eee7144cb2d0d5b265ef684b9c6bc93",
+  "experiment_id": "exp_b0d44590fb28_seed42",
+  "config_fingerprint": "b0d44590fb289ba424473000e20510a771a52a9457d623de7a2395e2f9963db5",
   "random_seed": 42,
-  "git_commit": "4b67bf2",
+  "git_commit": "6bcd60d",
   "environment": {
     "scikit-learn": "1.9.0",
     "xgboost": "3.2.0",
@@ -15,8 +15,8 @@
   "selected_model": "mean",
   "selection_resolved_at_priority": 0,
   "selection_resolved_by": "demotion_fallback",
-  "model_fingerprint": "6dc5be99a4160dd0acf2945b6a9a499391c0cdd3fcde4570470cd9a7932c6f82",
-  "refit_model_fingerprint": "4782079a6e008fbc891e4f7c2b09f71a2c88103ce090e38e214802bccf8bd28e",
+  "model_fingerprint": "6a801e8e4f474a355be8f386db3035c22c252de2879476c9126313d954431967",
+  "refit_model_fingerprint": "bee21cf84f65a0a9081dab808f200f874e326410ce3df7f84906199728a1c027",
   "model_evaluations_summary": {
     "mean": {
       "mean_mae": 16541.728484277304,
@@ -42,6 +42,16 @@
       "mean_mae": 12506.950535128128,
       "mae_spread": 7722.275502130327,
       "stability_ratio": 2.0185698628301356
+    },
+    "gbr_q": {
+      "mean_mae": 9578.093421786973,
+      "mae_spread": 11836.558318253074,
+      "stability_ratio": 4.754389198286476
+    },
+    "xgboost_q": {
+      "mean_mae": 9878.649067766197,
+      "mae_spread": 11859.61676099388,
+      "stability_ratio": 4.208494312901023
     }
   },
   "upstream_lineage": {

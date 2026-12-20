@@ -1,6 +1,6 @@
-# Phase 6 — Model Selection Report (ED-007)
+# Phase 6 — Model Selection Report (ED-008)
 
-Rules: `docs/preregistration/ED-007.md`, fixed and approved before this run. They were written with the models' earlier results known, so this is not a blind test.
+Candidates: `docs/preregistration/ED-008.md`. Gates: `docs/preregistration/ED-007.md`, unchanged. Both were fixed and approved before this run, but with earlier results on the same bearings known, so this is not a blind test.
 
 ## Scores by rig run
 
@@ -28,6 +28,14 @@ Folds that test bearings from the same run are averaged into one value.
 | xgboost | set2 | 1,223.52 | 84.0% | 11,872.12 |
 | xgboost | set3 | 1,269.91 | 43.9% | 15,303.76 |
 | xgboost | **average** | 1,565.98 | 51.6% | 12,867.28 |
+| gbr_q | set1 | 867.89 | 34.2% | 10,085.18 |
+| gbr_q | set2 | 1,856.51 | 80.9% | 3,152.73 |
+| gbr_q | set3 | 516.84 | 48.1% | 14,989.28 |
+| gbr_q | **average** | 1,080.41 | 54.4% | 9,409.06 |
+| xgboost_q | set1 | 701.57 | 26.7% | 10,131.17 |
+| xgboost_q | set2 | 944.82 | 89.4% | 3,696.32 |
+| xgboost_q | set3 | 454.81 | 40.2% | 15,555.94 |
+| xgboost_q | **average** | 700.40 | 52.1% | 9,794.47 |
 
 ## Gates
 
@@ -49,6 +57,18 @@ Folds that test bearings from the same run are averaged into one value.
 - G2 FAIL: late-prediction rate above 50%: set2 (84.0%)
 - G3 PASS: whole-life MAE 12,867.28 min vs 17,545.69 min for mean
 
+### gbr_q: FAIL
+
+- G1 PASS: near-failure MAE lower than mean and median in every run
+- G2 FAIL: late-prediction rate above 50%: set2 (80.9%)
+- G3 PASS: whole-life MAE 9,409.06 min vs 17,545.69 min for mean
+
+### xgboost_q: FAIL
+
+- G1 PASS: near-failure MAE lower than mean and median in every run
+- G2 FAIL: late-prediction rate above 50%: set2 (89.4%)
+- G3 PASS: whole-life MAE 9,794.47 min vs 17,545.69 min for mean
+
 ## Outcome
 
 - No candidate passed all three gates, so no model is promoted. `mean` stays as the fallback.
@@ -67,6 +87,8 @@ Folds that test bearings from the same run are averaged into one value.
 | linear | 0.331 | 2.01 | 1 of 4 |
 | random_forest | 0.224 | 1.52 | 3 of 4 |
 | xgboost | 0.192 | 2.02 | 3 of 4 |
+| gbr_q | 0.330 | 4.75 | 3 of 4 |
+| xgboost_q | 0.295 | 4.21 | 3 of 4 |
 
 ---
 

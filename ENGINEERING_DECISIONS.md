@@ -53,6 +53,35 @@ No model clears the promotion gate, so `mean` is still selected. Full comparison
 
 ---
 
+## ED-008 — Quantile models: no model promoted
+
+**Date:** 2026-12-20
+**Area:** Phase 6 — Model Development
+**Files:** `docs/preregistration/ED-008.md`, `src/model_dev/model_trainer.py`, `config/config.yaml`
+
+### Decision
+
+Add two candidates trained to predict the 20th percentile of remaining life, `gbr_q` and
+`xgboost_q`, and judge all five candidates once under the unchanged ED-007 gates. The
+settings were fixed and approved before any model code was written.
+
+### Outcome
+
+**No model was promoted** (`reports/model_selection_report_ED-008.md`). Both new models
+pass G1 and G3 and fail the 50% late-prediction cap on Set 2 (`gbr_q` 80.9%,
+`xgboost_q` 89.4%). `mean` stays as the fallback. No setting was changed after the run.
+
+On Set 2 they are late as often as the old models, but by less: 2,722 and 3,591 minutes
+on average, against 11,547 for XGBoost (`reports/evaluation_report.md`).
+
+### Consequence
+
+- This is the second decision on the same four bearings. Another quantile or model would
+  need a new pre-registration that counts this attempt.
+- Stage 6 now stops if its input files are not the pre-registered ones.
+
+---
+
 ## ED-007 — Pre-registered promotion rules: no model promoted
 
 **Date:** 2026-12-20

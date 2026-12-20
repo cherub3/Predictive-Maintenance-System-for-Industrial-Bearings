@@ -16,6 +16,8 @@
 | linear | 17879.03 | 12337.58 | 2.01 | +1425.39 | 57.4% |
 | random_forest | 12932.37 | 5258.02 | 1.52 | -2206.96 | 43.8% |
 | xgboost | 12506.95 | 7722.28 | 2.02 | -2342.02 | 45.4% |
+| gbr_q | 9578.09 | 11836.56 | 4.75 | -3146.51 | 49.4% |
+| xgboost_q | 9878.65 | 11859.62 | 4.21 | -4772.38 | 45.8% |
 
 ---
 
@@ -65,6 +67,24 @@
 | fold_2 | set1::bearing_3, set2::bearing_1, set3::bearing_3 | set1::bearing_4 | 7581.49 | 10028.51 | 0.495 | 1904.12 | 4639.02 | 0.61 |
 | fold_3 | set1::bearing_3, set1::bearing_4, set3::bearing_3 | set2::bearing_1 | 11872.12 | 14674.57 | -25.797 | 1223.52 | 4382.21 | 0.37 |
 | fold_4 | set1::bearing_3, set1::bearing_4, set2::bearing_1 | set3::bearing_3 | 15303.76 | 18154.38 | 0.044 | 1269.91 | 2939.35 | 0.19 |
+
+### gbr_q
+
+| Fold | Train Bearing | Test Bearing | MAE | RMSE | R² | Near-Failure MAE | Train MAE | Overfitting Ratio |
+|------|---------------|--------------|----:|-----:|---:|------------------:|----------:|-------------------:|
+| fold_1 | set1::bearing_4, set2::bearing_1, set3::bearing_3 | set1::bearing_3 | 12729.58 | 17224.91 | -0.491 | 518.60 | 5979.11 | 0.47 |
+| fold_2 | set1::bearing_3, set2::bearing_1, set3::bearing_3 | set1::bearing_4 | 7440.78 | 10301.61 | 0.467 | 1217.18 | 7304.69 | 0.98 |
+| fold_3 | set1::bearing_3, set1::bearing_4, set3::bearing_3 | set2::bearing_1 | 3152.73 | 3840.94 | -0.836 | 1856.51 | 6824.28 | 2.16 |
+| fold_4 | set1::bearing_3, set1::bearing_4, set2::bearing_1 | set3::bearing_3 | 14989.28 | 17611.06 | 0.100 | 516.84 | 4942.73 | 0.33 |
+
+### xgboost_q
+
+| Fold | Train Bearing | Test Bearing | MAE | RMSE | R² | Near-Failure MAE | Train MAE | Overfitting Ratio |
+|------|---------------|--------------|----:|-----:|---:|------------------:|----------:|-------------------:|
+| fold_1 | set1::bearing_4, set2::bearing_1, set3::bearing_3 | set1::bearing_3 | 12769.03 | 17185.34 | -0.484 | 551.43 | 5690.23 | 0.45 |
+| fold_2 | set1::bearing_3, set2::bearing_1, set3::bearing_3 | set1::bearing_4 | 7493.32 | 10983.02 | 0.394 | 851.72 | 7283.63 | 0.97 |
+| fold_3 | set1::bearing_3, set1::bearing_4, set3::bearing_3 | set2::bearing_1 | 3696.32 | 4746.54 | -1.804 | 944.82 | 6456.19 | 1.75 |
+| fold_4 | set1::bearing_3, set1::bearing_4, set2::bearing_1 | set3::bearing_3 | 15555.94 | 18629.56 | -0.007 | 454.81 | 4581.59 | 0.29 |
 
 ---
 
@@ -459,6 +479,162 @@
   | set3::bearing_3 | 3 | 2004-03-04 19:12:46 | 63800.15 | 26517.76 | 37282.39 |
   | set3::bearing_3 | 3 | 2004-03-04 10:42:46 | 64310.15 | 27051.86 | 37258.29 |
   | set3::bearing_3 | 3 | 2004-03-04 23:12:46 | 63560.15 | 26323.51 | 37236.64 |
+
+### gbr_q
+
+**fold_1** (test bearing: set1::bearing_3)
+- Systematic bias: UNDER-predicts (early warning, conservative) — mean signed error = -12071.34 min
+- Late-prediction rate: 17.0%
+- Channel-specific MAE: channel 5: MAE=12131.41, channel 6: MAE=13327.76
+- Largest residuals (top 10):
+
+  | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |
+  |---------|---------|-----------|-----------:|---------------:|-------------:|
+  | set1::bearing_3 | 6 | 2003-10-22 13:39:13 | 49560.72 | 12162.30 | 37398.42 |
+  | set1::bearing_3 | 6 | 2003-10-22 14:09:13 | 49530.72 | 12350.65 | 37180.06 |
+  | set1::bearing_3 | 6 | 2003-10-22 19:44:13 | 49195.72 | 12147.73 | 37047.99 |
+  | set1::bearing_3 | 6 | 2003-10-22 14:49:13 | 49490.72 | 12474.22 | 37016.49 |
+  | set1::bearing_3 | 6 | 2003-10-22 18:44:13 | 49255.72 | 12269.27 | 36986.44 |
+  | set1::bearing_3 | 6 | 2003-10-22 13:04:13 | 49595.72 | 12724.66 | 36871.06 |
+  | set1::bearing_3 | 6 | 2003-10-22 17:54:13 | 49305.72 | 12452.75 | 36852.96 |
+  | set1::bearing_3 | 6 | 2003-10-22 22:14:13 | 49045.72 | 12260.41 | 36785.31 |
+  | set1::bearing_3 | 6 | 2003-10-22 17:44:13 | 49315.72 | 12562.59 | 36753.13 |
+  | set1::bearing_3 | 6 | 2003-10-23 02:24:13 | 48795.72 | 12072.95 | 36722.77 |
+
+**fold_2** (test bearing: set1::bearing_4)
+- Systematic bias: UNDER-predicts (early warning, conservative) — mean signed error = -1740.42 min
+- Late-prediction rate: 51.5%
+- Channel-specific MAE: channel 7: MAE=7546.26, channel 8: MAE=7335.30
+- Largest residuals (top 10):
+
+  | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |
+  |---------|---------|-----------|-----------:|---------------:|-------------:|
+  | set1::bearing_4 | 7 | 2003-10-22 13:39:13 | 49560.72 | 8257.85 | 41302.87 |
+  | set1::bearing_4 | 7 | 2003-10-22 15:29:13 | 49450.72 | 8973.83 | 40476.89 |
+  | set1::bearing_4 | 7 | 2003-10-22 14:04:13 | 49535.72 | 10223.09 | 39312.62 |
+  | set1::bearing_4 | 7 | 2003-10-22 12:34:13 | 49625.72 | 10354.70 | 39271.02 |
+  | set1::bearing_4 | 7 | 2003-10-22 12:44:13 | 49615.72 | 10828.35 | 38787.37 |
+  | set1::bearing_4 | 7 | 2003-10-22 15:04:13 | 49475.72 | 12442.81 | 37032.91 |
+  | set1::bearing_4 | 7 | 2003-10-22 14:19:13 | 49520.72 | 13179.64 | 36341.07 |
+  | set1::bearing_4 | 7 | 2003-10-22 14:24:13 | 49515.72 | 13418.74 | 36096.98 |
+  | set1::bearing_4 | 7 | 2003-10-22 12:49:13 | 49610.72 | 14544.03 | 35066.69 |
+  | set1::bearing_4 | 7 | 2003-10-22 13:44:13 | 49555.72 | 14573.86 | 34981.85 |
+
+**fold_3** (test bearing: set2::bearing_1)
+- Systematic bias: OVER-predicts (late warning, dangerous) — mean signed error = +2722.27 min
+- Late-prediction rate: 80.9%
+- Channel-specific MAE: channel 1: MAE=3152.73
+- Largest residuals (top 10):
+
+  | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |
+  |---------|---------|-----------|-----------:|---------------:|-------------:|
+  | set2::bearing_1 | 1 | 2004-02-15 23:32:39 | 4710.00 | 13269.84 | 8559.84 |
+  | set2::bearing_1 | 1 | 2004-02-15 19:42:39 | 4940.00 | 13394.23 | 8454.23 |
+  | set2::bearing_1 | 1 | 2004-02-15 19:22:39 | 4960.00 | 13295.29 | 8335.29 |
+  | set2::bearing_1 | 1 | 2004-02-15 18:22:39 | 5020.00 | 13245.16 | 8225.16 |
+  | set2::bearing_1 | 1 | 2004-02-15 16:22:39 | 5140.00 | 13241.26 | 8101.26 |
+  | set2::bearing_1 | 1 | 2004-02-15 12:32:39 | 5370.00 | 13427.92 | 8057.92 |
+  | set2::bearing_1 | 1 | 2004-02-15 19:12:39 | 4970.00 | 13002.96 | 8032.96 |
+  | set2::bearing_1 | 1 | 2004-02-15 19:32:39 | 4950.00 | 12916.47 | 7966.47 |
+  | set2::bearing_1 | 1 | 2004-02-15 12:42:39 | 5360.00 | 13260.13 | 7900.13 |
+  | set2::bearing_1 | 1 | 2004-02-15 08:12:39 | 5630.00 | 13479.21 | 7849.21 |
+
+**fold_4** (test bearing: set3::bearing_3)
+- Systematic bias: UNDER-predicts (early warning, conservative) — mean signed error = -1496.57 min
+- Late-prediction rate: 48.1%
+- Channel-specific MAE: channel 3: MAE=14989.28
+- Largest residuals (top 10):
+
+  | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |
+  |---------|---------|-----------|-----------:|---------------:|-------------:|
+  | set3::bearing_3 | 3 | 2004-03-04 18:12:46 | 63860.15 | 30750.65 | 33109.50 |
+  | set3::bearing_3 | 3 | 2004-04-16 02:02:55 | 2910.00 | 35637.60 | 32727.60 |
+  | set3::bearing_3 | 3 | 2004-04-15 22:22:55 | 3130.00 | 35578.69 | 32448.69 |
+  | set3::bearing_3 | 3 | 2004-03-05 13:22:46 | 62710.15 | 30342.93 | 32367.22 |
+  | set3::bearing_3 | 3 | 2004-03-05 09:32:46 | 62940.15 | 30587.57 | 32352.58 |
+  | set3::bearing_3 | 3 | 2004-03-05 10:12:46 | 62900.15 | 30573.10 | 32327.05 |
+  | set3::bearing_3 | 3 | 2004-03-06 01:52:46 | 61960.15 | 29645.61 | 32314.54 |
+  | set3::bearing_3 | 3 | 2004-03-05 05:42:46 | 63170.15 | 30875.76 | 32294.39 |
+  | set3::bearing_3 | 3 | 2004-03-05 12:32:46 | 62760.15 | 30627.37 | 32132.78 |
+  | set3::bearing_3 | 3 | 2004-04-16 01:22:55 | 2950.00 | 35068.81 | 32118.81 |
+
+### xgboost_q
+
+**fold_1** (test bearing: set1::bearing_3)
+- Systematic bias: UNDER-predicts (early warning, conservative) — mean signed error = -12156.96 min
+- Late-prediction rate: 16.4%
+- Channel-specific MAE: channel 5: MAE=12197.51, channel 6: MAE=13340.54
+- Largest residuals (top 10):
+
+  | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |
+  |---------|---------|-----------|-----------:|---------------:|-------------:|
+  | set1::bearing_3 | 6 | 2003-10-22 13:39:13 | 49560.72 | 12619.81 | 36940.90 |
+  | set1::bearing_3 | 6 | 2003-10-22 14:09:13 | 49530.72 | 13026.02 | 36504.70 |
+  | set1::bearing_3 | 6 | 2003-10-22 15:37:48 | 49442.13 | 12990.57 | 36451.56 |
+  | set1::bearing_3 | 6 | 2003-10-22 22:14:13 | 49045.72 | 12707.99 | 36337.73 |
+  | set1::bearing_3 | 6 | 2003-10-22 17:04:13 | 49355.72 | 13117.62 | 36238.10 |
+  | set1::bearing_3 | 6 | 2003-10-22 17:14:13 | 49345.72 | 13152.06 | 36193.66 |
+  | set1::bearing_3 | 6 | 2003-10-22 15:29:13 | 49450.72 | 13269.08 | 36181.63 |
+  | set1::bearing_3 | 6 | 2003-10-22 13:44:13 | 49555.72 | 13421.73 | 36133.99 |
+  | set1::bearing_3 | 6 | 2003-10-22 14:59:13 | 49480.72 | 13351.46 | 36129.25 |
+  | set1::bearing_3 | 6 | 2003-10-22 17:34:13 | 49325.72 | 13212.20 | 36113.52 |
+
+**fold_2** (test bearing: set1::bearing_4)
+- Systematic bias: UNDER-predicts (early warning, conservative) — mean signed error = -4296.02 min
+- Late-prediction rate: 37.1%
+- Channel-specific MAE: channel 7: MAE=7969.88, channel 8: MAE=7016.75
+- Largest residuals (top 10):
+
+  | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |
+  |---------|---------|-----------|-----------:|---------------:|-------------:|
+  | set1::bearing_4 | 7 | 2003-10-22 14:04:13 | 49535.72 | 7688.60 | 41847.11 |
+  | set1::bearing_4 | 7 | 2003-10-22 13:39:13 | 49560.72 | 11720.37 | 37840.35 |
+  | set1::bearing_4 | 7 | 2003-10-22 13:59:13 | 49540.72 | 12579.64 | 36961.07 |
+  | set1::bearing_4 | 8 | 2003-10-23 10:14:13 | 48325.72 | 11441.08 | 36884.64 |
+  | set1::bearing_4 | 7 | 2003-10-22 12:34:13 | 49625.72 | 13446.61 | 36179.10 |
+  | set1::bearing_4 | 7 | 2003-10-22 14:24:13 | 49515.72 | 13479.35 | 36036.36 |
+  | set1::bearing_4 | 7 | 2003-10-22 15:04:13 | 49475.72 | 13851.28 | 35624.44 |
+  | set1::bearing_4 | 7 | 2003-10-22 12:49:13 | 49610.72 | 14035.79 | 35574.92 |
+  | set1::bearing_4 | 7 | 2003-10-22 14:19:13 | 49520.72 | 14188.71 | 35332.01 |
+  | set1::bearing_4 | 7 | 2003-10-22 14:09:13 | 49530.72 | 14561.78 | 34968.93 |
+
+**fold_3** (test bearing: set2::bearing_1)
+- Systematic bias: OVER-predicts (late warning, dangerous) — mean signed error = +3590.90 min
+- Late-prediction rate: 89.4%
+- Channel-specific MAE: channel 1: MAE=3696.32
+- Largest residuals (top 10):
+
+  | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |
+  |---------|---------|-----------|-----------:|---------------:|-------------:|
+  | set2::bearing_1 | 1 | 2004-02-15 19:42:39 | 4940.00 | 16534.16 | 11594.16 |
+  | set2::bearing_1 | 1 | 2004-02-15 01:42:39 | 6020.00 | 17050.23 | 11030.23 |
+  | set2::bearing_1 | 1 | 2004-02-15 19:02:39 | 4980.00 | 15956.46 | 10976.46 |
+  | set2::bearing_1 | 1 | 2004-02-15 21:42:39 | 4820.00 | 15464.82 | 10644.82 |
+  | set2::bearing_1 | 1 | 2004-02-15 15:22:39 | 5200.00 | 15776.51 | 10576.51 |
+  | set2::bearing_1 | 1 | 2004-02-15 19:22:39 | 4960.00 | 15490.97 | 10530.97 |
+  | set2::bearing_1 | 1 | 2004-02-16 10:02:39 | 4080.00 | 14551.18 | 10471.18 |
+  | set2::bearing_1 | 1 | 2004-02-14 23:32:39 | 6150.00 | 16243.85 | 10093.85 |
+  | set2::bearing_1 | 1 | 2004-02-15 22:02:39 | 4800.00 | 14865.96 | 10065.96 |
+  | set2::bearing_1 | 1 | 2004-02-15 11:22:39 | 5440.00 | 15484.69 | 10044.69 |
+
+**fold_4** (test bearing: set3::bearing_3)
+- Systematic bias: UNDER-predicts (early warning, conservative) — mean signed error = -6227.44 min
+- Late-prediction rate: 40.2%
+- Channel-specific MAE: channel 3: MAE=15555.94
+- Largest residuals (top 10):
+
+  | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |
+  |---------|---------|-----------|-----------:|---------------:|-------------:|
+  | set3::bearing_3 | 3 | 2004-03-04 14:12:46 | 64100.15 | 24075.02 | 40025.13 |
+  | set3::bearing_3 | 3 | 2004-03-04 10:42:46 | 64310.15 | 24378.40 | 39931.75 |
+  | set3::bearing_3 | 3 | 2004-03-04 14:42:46 | 64070.15 | 24362.17 | 39707.98 |
+  | set3::bearing_3 | 3 | 2004-03-04 21:12:46 | 63680.15 | 24294.18 | 39385.97 |
+  | set3::bearing_3 | 3 | 2004-03-04 21:32:46 | 63660.15 | 24312.60 | 39347.55 |
+  | set3::bearing_3 | 3 | 2004-03-05 00:32:46 | 63480.15 | 24382.70 | 39097.45 |
+  | set3::bearing_3 | 3 | 2004-03-04 11:12:46 | 64280.15 | 25234.21 | 39045.94 |
+  | set3::bearing_3 | 3 | 2004-03-04 14:32:46 | 64080.15 | 25052.67 | 39027.48 |
+  | set3::bearing_3 | 3 | 2004-03-04 13:32:46 | 64140.15 | 25298.78 | 38841.37 |
+  | set3::bearing_3 | 3 | 2004-03-04 11:22:46 | 64270.15 | 25514.67 | 38755.48 |
 
 ---
 

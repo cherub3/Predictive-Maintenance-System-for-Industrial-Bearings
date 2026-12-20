@@ -23,7 +23,7 @@ def render():
     st.divider()
     st.header("Executive Summary & Selected Model")
     
-    st.info("**Selected Production Model: Mean Baseline (fallback)**\n\nXGBoost and Random Forest are far more accurate near failure, but both predict too much remaining life on most Set 2 recordings (84.0% and 79.8%, against a cap of 50%), so neither passed the pre-registered ED-007 promotion rules. The **Mean Baseline** is kept as a fallback, not because it is safe: it fails the same cap itself, and it predicts a constant, so it gives no warning as a bearing approaches failure. See Model Diagnostics for the details.")
+    st.info("**Selected Production Model: Mean Baseline (fallback)**\n\nRandom Forest, XGBoost and two quantile-loss models (ED-008) are far more accurate near failure, but all four predict too much remaining life on most Set 2 recordings, so none passed the pre-registered cap on late predictions (ED-007). The **Mean Baseline** is kept as a fallback, not because it is safe: it fails the same cap itself, and it predicts a constant, so it gives no warning as a bearing approaches failure. See Model Diagnostics for the details.")
     
     # Load recommendations to compute risk profile
     df = load_recommendations()

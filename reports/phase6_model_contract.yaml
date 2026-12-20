@@ -9,8 +9,8 @@ error_analysis_summary:
   bias_direction: over_predicts_late_warning
   mean_signed_error_minutes: 4266.5228407016475
 experiment:
-  config_fingerprint: ad8f58d22f9b774679b8257c7180d6b48eee7144cb2d0d5b265ef684b9c6bc93
-  experiment_id: exp_ad8f58d22f9b_seed42
+  config_fingerprint: b0d44590fb289ba424473000e20510a771a52a9457d623de7a2395e2f9963db5
+  experiment_id: exp_b0d44590fb28_seed42
   random_seed: 42
 feature_importance:
   top_permutation_ranked_features: []
@@ -23,9 +23,9 @@ limitations:
   n_rtf_units: 4
   operating_regime: constant
 model:
-  fold_models_path: models\exp_ad8f58d22f9b_seed42\model.pkl
-  model_fingerprint: 4782079a6e008fbc891e4f7c2b09f71a2c88103ce090e38e214802bccf8bd28e
-  path: models\exp_ad8f58d22f9b_seed42\refit_model.pkl
+  fold_models_path: models\exp_b0d44590fb28_seed42\model.pkl
+  model_fingerprint: bee21cf84f65a0a9081dab808f200f874e326410ce3df7f84906199728a1c027
+  path: models\exp_b0d44590fb28_seed42\refit_model.pkl
   preprocessing:
     fit_scope: train_fold_only
     imputer: median
@@ -103,13 +103,13 @@ prediction_schema:
   output_dtype: float
   units: minutes
 producer:
-  config_fingerprint: ad8f58d22f9b774679b8257c7180d6b48eee7144cb2d0d5b265ef684b9c6bc93
-  git_commit: 4b67bf2
+  config_fingerprint: b0d44590fb289ba424473000e20510a771a52a9457d623de7a2395e2f9963db5
+  git_commit: 6bcd60d
   module: model_dev
   phase: '6'
 schema_version: '1.0'
 versioning:
-  experiment_id: exp_ad8f58d22f9b_seed42
+  experiment_id: exp_b0d44590fb28_seed42
   model_version: '1.0'
   upstream_contract_schema_version: '1.0'
   upstream_dataset_version: '1.0'

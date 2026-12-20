@@ -4,7 +4,7 @@
   "experiment_id": "dec_d180986dfcd2_rv10",
   "config_fingerprint": "d180986dfcd28c380863646bbd33d158e52acf84c1d0f108dd2e1c62c1258cb7",
   "rule_version": "1.0",
-  "git_commit": "4b67bf2",
+  "git_commit": "6bcd60d",
   "environment": {
     "pandas": "2.3.3",
     "numpy": "2.4.6",
@@ -13,10 +13,10 @@
     "pyarrow": "24.0.0"
   },
   "phase6_upstream": {
-    "experiment_id": "exp_ad8f58d22f9b_seed42",
-    "config_fingerprint": "ad8f58d22f9b774679b8257c7180d6b48eee7144cb2d0d5b265ef684b9c6bc93",
+    "experiment_id": "exp_b0d44590fb28_seed42",
+    "config_fingerprint": "b0d44590fb289ba424473000e20510a771a52a9457d623de7a2395e2f9963db5",
     "model_type": "mean",
-    "model_fingerprint": "4782079a6e008fbc891e4f7c2b09f71a2c88103ce090e38e214802bccf8bd28e"
+    "model_fingerprint": "bee21cf84f65a0a9081dab808f200f874e326410ce3df7f84906199728a1c027"
   },
   "decision_summary": {
     "total_recommendations": 11617,
@@ -40,21 +40,21 @@
     "model_selection_outcome": "demotion_fallback",
     "confidence_basis": "categorical_only_n2_insufficient_for_probabilities"
   },
-  "produced_at": "2026-12-20T14:12:39.513921+00:00",
+  "produced_at": "2026-12-20T14:39:47.317049+00:00",
   "artifacts": [
     {
       "path": "reports/recommendations.parquet",
-      "sha256": "e90ee7abe3abaf1d999760242d557a2307b721504b08aa95a69122d7fdb708e3",
+      "sha256": "74c7ff27baef7892eb03e2bf6b84f8782717b26e9106a9446e6a459cd6c8d182",
       "missing": false
     },
     {
       "path": "reports/phase7_decision_contract.yaml",
-      "sha256": "2d67037ec71ccf01a111fe6b47d949c03006cba20f05053cfed3f6ec1243f056",
+      "sha256": "d8081b4c7387d98fb8936365986b7dc133ebf983014e77bd527b9f1eb79f5a8c",
       "missing": false
     },
     {
       "path": "reports/decision_report.md",
-      "sha256": "31ec89a679a319b3f5cad12bee7465b9f4fe54cd27356d2e569c89887d045e4c",
+      "sha256": "ab94e003ddc933e318fd6a1d8078fbadec6e9531db3daeae57cfaaccd88b5ada",
       "missing": false
     },
     {
@@ -69,17 +69,17 @@
     },
     {
       "path": "reports/evaluation_report.md",
-      "sha256": "0fa36825ebbf4594c4f93e6c491b112dab860e4be9a3009a923074fcc5aea655",
+      "sha256": "0262c672b51d9ec8da32e248e2a4435a0409d4e6eec5268320df3f795d181b90",
       "missing": false
     },
     {
       "path": "reports/feature_importance_report.md",
-      "sha256": "f0312b5bc066a14c8e9751a04fe379c26d27cabb08fa842955a4d5d7543d4c50",
+      "sha256": "0a77f4f4507a5c1e0d1237c22661ce8bfd7d8c84138a6c4bfee00f6677fbd742",
       "missing": false
     },
     {
       "path": "reports/model_selection_report.md",
-      "sha256": "9233be7d0bb6579b712bd379c1efb5603d6a7e2c902c0e483d94a10c15e235d8",
+      "sha256": "4f3eb7de1e9b799191ae21eca899792d44106cae46ccaccfab2d434248505d2d",
       "missing": false
     },
     {
