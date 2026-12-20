@@ -135,7 +135,13 @@ streamlit run src/dashboard/app.py
 
 ## Full report
 
-[reports/RUL_project_report.pdf](reports/RUL_project_report.pdf) — a 5-page summary of the problem, architecture, key findings and limitations. It dates from November 2026, before the dead-sensor fix, so where its numbers differ from this README, the README is current.
+[reports/RUL_project_report.pdf](reports/RUL_project_report.pdf) — a 5-page summary of the problem, architecture, key findings and limitations. It is built from [reports/RUL_project_report.md](reports/RUL_project_report.md), so edit that file, not the PDF. This command checks its main numbers against the saved reports and rebuilds it (needs Chrome or Edge):
+
+```bash
+python reports/build_project_report.py
+```
+
+Its comparison of a random split with Leave-One-Bearing-Out comes from [reports/random_split_comparison.md](reports/random_split_comparison.md). Older reports are kept in [docs/archive/](docs/archive/README.md).
 
 ## Author
 
