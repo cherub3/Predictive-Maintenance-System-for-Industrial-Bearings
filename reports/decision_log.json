@@ -139,5 +139,29 @@
       }
     },
     "produced_at": "2026-12-20T13:43:37.551857+00:00"
+  },
+  {
+    "experiment_id": "dec_d180986dfcd2_rv10",
+    "config_fingerprint": "d180986dfcd28c380863646bbd33d158e52acf84c1d0f108dd2e1c62c1258cb7",
+    "rule_version": "1.0",
+    "phase6_upstream": {
+      "experiment_id": "exp_ad8f58d22f9b_seed42",
+      "config_fingerprint": "ad8f58d22f9b774679b8257c7180d6b48eee7144cb2d0d5b265ef684b9c6bc93"
+    },
+    "summary": {
+      "total_recommendations": 11617,
+      "risk_category_counts": {
+        "MEDIUM": 6323,
+        "LOW": 5294
+      },
+      "business_rule_override_counts": {
+        "BR-01": 0,
+        "BR-02": 0,
+        "BR-03": 0,
+        "BR-04": 11617,
+        "BR-05": 0
+      }
+    },
+    "produced_at": "2026-12-20T14:12:39.626585+00:00"
   }
 ]

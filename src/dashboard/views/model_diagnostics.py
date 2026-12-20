@@ -15,7 +15,7 @@ def render():
         st.info("Diagnostic Unavailable: Granular local SHAP values are not present in the frozen artifacts. Displaying global importance.")
         
     st.subheader("Baseline Model Bias (Phase 6 Selection)")
-    st.info("**Why Mean Is In Production (Not 'No Signal'):** Under Leave-One-Bearing-Out (LOBO) cross-validation across all 3 datasets ($n=4$ run-to-failure units), XGBoost actually **beats** the mean baseline — ~24% lower mean MAE and at least ~90% lower near-failure MAE on every fold (the safety-critical region). It is not promoted because the every-fold-beat rule fails: model performance varies across datasets with different life scales, so no candidate — including the median baseline itself, which now loses to mean on the largest fold — beats every rival on every fold. The demotion ladder falls back one rung further than at n=2 (to **Mean**, not Median), because Median no longer clears its own promotion gate against Mean. The **Mean Baseline** is retained as the conservative, production-safe choice. See `ENGINEERING_DECISIONS.md` (ED-006) for the full evidence, and ED-004 for the original n=2 analysis.")
+    st.info("**Why Mean Is In Production (Not 'No Signal'):** XGBoost and Random Forest are far more accurate near failure, but both predict too much remaining life on most Set 2 recordings (84.0% and 79.8%, against a cap of 50%), so neither passed the pre-registered ED-007 promotion rules. The **Mean Baseline** is kept as a fallback, not because it is safe: it fails the same cap itself (100% late on Set 2). The rules, scores and gates are in `docs/preregistration/ED-007.md` and the Model Selection Report below.")
 
     col1, col2, col3, col4 = st.columns(4)
     contract = load_yaml_artifact("model_contract")

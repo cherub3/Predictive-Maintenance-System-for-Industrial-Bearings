@@ -138,6 +138,9 @@ frozen rules in the first place.
 
 ## What's still not done
 
+- **Update, December 2026:** the rules described here were replaced by the
+  pre-registered ED-007 rules. Still no model is promoted: XGBoost and Random
+  Forest are late too often on Set 2. The next point is kept as written.
 - The promotion gates are strict by design, and XGBoost's clear advantage
   still isn't enough to clear them at n=4. A fold-structure review (should the
   every-fold-beat rule be evaluated differently when folds have very different

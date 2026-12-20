@@ -42,7 +42,7 @@ def render():
         col3.metric("Priority Score", latest["priority_score"])
         
         st.subheader("Historical Risk Trajectory (Phase 6 Outputs)")
-        st.info("**Engineering Context:** The charts below appear as flatlines because the **Mean Baseline** is the current production model. This is not because the features lack degradation signal — XGBoost actually beats the mean baseline by ~24% mean MAE on this data — but because with 4 run-to-failure bearings across 3 datasets of different life scales, no candidate (including the median baseline) can be validated as a non-overfitting, every-fold winner. The predictions are statistically honest constants, not dynamic extrapolations. See **Model Diagnostics** for the full justification.")
+        st.info("**Engineering Context:** The charts below appear as flatlines because the **Mean Baseline**, a constant, is the current fallback model. This is not because the features lack degradation signal. XGBoost and Random Forest are far more accurate near failure, but both predict too much remaining life on most Set 2 recordings (84.0% and 79.8%, against a cap of 50%), so neither passed the pre-registered ED-007 promotion rules. The **Mean Baseline** is kept as a fallback, not because it is safe: it fails the same cap itself.")
         
         c1, c2 = st.columns(2)
         with c1:

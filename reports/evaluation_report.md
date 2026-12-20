@@ -13,9 +13,9 @@
 |-------|---------------:|-------------------:|-----------------:|-------------------:|----------------------:|
 | mean | 16541.73 | 6209.27 | 1.46 | +4266.52 | 67.6% |
 | median | 16151.92 | 8794.43 | 1.69 | +1451.22 | 60.6% |
-| linear | 18197.64 | 12386.02 | 2.01 | +1106.78 | 57.4% |
+| linear | 17879.03 | 12337.58 | 2.01 | +1425.39 | 57.4% |
 | random_forest | 12932.37 | 5258.02 | 1.52 | -2206.96 | 43.8% |
-| xgboost | 12516.94 | 7715.17 | 2.02 | -2352.00 | 45.4% |
+| xgboost | 12506.95 | 7722.28 | 2.02 | -2342.02 | 45.4% |
 
 ---
 
@@ -43,10 +43,10 @@
 
 | Fold | Train Bearing | Test Bearing | MAE | RMSE | R² | Near-Failure MAE | Train MAE | Overfitting Ratio |
 |------|---------------|--------------|----:|-----:|---:|------------------:|----------:|-------------------:|
-| fold_1 | set1::bearing_4, set2::bearing_1, set3::bearing_3 | set1::bearing_3 | 12234.47 | 40952.17 | -7.429 | 111181.15 | 11933.92 | 0.98 |
-| fold_2 | set1::bearing_3, set2::bearing_1, set3::bearing_3 | set1::bearing_4 | 15581.62 | 18835.09 | -0.783 | 4727.71 | 12473.25 | 0.80 |
-| fold_3 | set1::bearing_3, set1::bearing_4, set3::bearing_3 | set2::bearing_1 | 20353.97 | 21359.89 | -55.775 | 11803.53 | 11252.45 | 0.55 |
-| fold_4 | set1::bearing_3, set1::bearing_4, set2::bearing_1 | set3::bearing_3 | 24620.49 | 29942.87 | -1.601 | 8926.00 | 8387.27 | 0.34 |
+| fold_1 | set1::bearing_4, set2::bearing_1, set3::bearing_3 | set1::bearing_3 | 12204.31 | 40949.39 | -7.428 | 110868.72 | 11557.05 | 0.95 |
+| fold_2 | set1::bearing_3, set2::bearing_1, set3::bearing_3 | set1::bearing_4 | 15121.73 | 18589.41 | -0.737 | 636.61 | 12056.71 | 0.80 |
+| fold_3 | set1::bearing_3, set1::bearing_4, set3::bearing_3 | set2::bearing_1 | 19648.19 | 20665.86 | -52.145 | 7023.70 | 11066.14 | 0.56 |
+| fold_4 | set1::bearing_3, set1::bearing_4, set2::bearing_1 | set3::bearing_3 | 24541.89 | 29920.78 | -1.597 | 5501.37 | 8117.79 | 0.33 |
 
 ### random_forest
 
@@ -61,10 +61,10 @@
 
 | Fold | Train Bearing | Test Bearing | MAE | RMSE | R² | Near-Failure MAE | Train MAE | Overfitting Ratio |
 |------|---------------|--------------|----:|-----:|---:|------------------:|----------:|-------------------:|
-| fold_1 | set1::bearing_4, set2::bearing_1, set3::bearing_3 | set1::bearing_3 | 15270.43 | 19663.64 | -0.943 | 2504.92 | 3697.92 | 0.24 |
-| fold_2 | set1::bearing_3, set2::bearing_1, set3::bearing_3 | set1::bearing_4 | 7589.57 | 10033.23 | 0.494 | 1904.12 | 4642.29 | 0.61 |
-| fold_3 | set1::bearing_3, set1::bearing_4, set3::bearing_3 | set2::bearing_1 | 11903.00 | 14677.15 | -25.807 | 1421.75 | 4384.26 | 0.37 |
-| fold_4 | set1::bearing_3, set1::bearing_4, set2::bearing_1 | set3::bearing_3 | 15304.74 | 18154.45 | 0.044 | 1312.60 | 2940.48 | 0.19 |
+| fold_1 | set1::bearing_4, set2::bearing_1, set3::bearing_3 | set1::bearing_3 | 15270.43 | 19663.64 | -0.943 | 2504.92 | 3696.92 | 0.24 |
+| fold_2 | set1::bearing_3, set2::bearing_1, set3::bearing_3 | set1::bearing_4 | 7581.49 | 10028.51 | 0.495 | 1904.12 | 4639.02 | 0.61 |
+| fold_3 | set1::bearing_3, set1::bearing_4, set3::bearing_3 | set2::bearing_1 | 11872.12 | 14674.57 | -25.797 | 1223.52 | 4382.21 | 0.37 |
+| fold_4 | set1::bearing_3, set1::bearing_4, set2::bearing_1 | set3::bearing_3 | 15303.76 | 18154.38 | 0.044 | 1269.91 | 2939.35 | 0.19 |
 
 ---
 
@@ -229,9 +229,9 @@
 ### linear
 
 **fold_1** (test bearing: set1::bearing_3)
-- Systematic bias: UNDER-predicts (early warning, conservative) — mean signed error = -4533.65 min
+- Systematic bias: UNDER-predicts (early warning, conservative) — mean signed error = -4503.49 min
 - Late-prediction rate: 36.3%
-- Channel-specific MAE: channel 5: MAE=12755.49, channel 6: MAE=11713.45
+- Channel-specific MAE: channel 5: MAE=12753.01, channel 6: MAE=11655.62
 - Largest residuals (top 10):
 
   | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |
@@ -248,16 +248,16 @@
   | set1::bearing_3 | 5 | 2003-11-25 13:37:32 | 602.40 | 94698.83 | 94096.43 |
 
 **fold_2** (test bearing: set1::bearing_4)
-- Systematic bias: OVER-predicts (late warning, dangerous) — mean signed error = +13790.55 min
+- Systematic bias: OVER-predicts (late warning, dangerous) — mean signed error = +14250.45 min
 - Late-prediction rate: 86.9%
-- Channel-specific MAE: channel 7: MAE=17453.13, channel 8: MAE=13710.11
+- Channel-specific MAE: channel 7: MAE=17012.70, channel 8: MAE=13230.75
 - Largest residuals (top 10):
 
   | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |
   |---------|---------|-----------|-----------:|---------------:|-------------:|
-  | set1::bearing_4 | 7 | 2003-10-22 14:04:13 | 49535.72 | -14033.70 | 63569.42 |
-  | set1::bearing_4 | 8 | 2003-10-29 15:39:46 | 39360.17 | -4536.50 | 43896.66 |
+  | set1::bearing_4 | 7 | 2003-10-22 14:04:13 | 49535.72 | 0.00 | 49535.72 |
   | set1::bearing_4 | 7 | 2003-11-19 15:46:07 | 9113.82 | 50307.31 | 41193.49 |
+  | set1::bearing_4 | 8 | 2003-10-29 15:39:46 | 39360.17 | 0.00 | 39360.17 |
   | set1::bearing_4 | 7 | 2003-11-16 14:08:46 | 13531.17 | 49210.14 | 35678.97 |
   | set1::bearing_4 | 7 | 2003-11-15 09:08:46 | 15271.17 | 50846.77 | 35575.60 |
   | set1::bearing_4 | 7 | 2003-11-16 14:18:46 | 13521.17 | 48783.42 | 35262.25 |
@@ -267,28 +267,28 @@
   | set1::bearing_4 | 7 | 2003-11-16 10:18:46 | 13761.17 | 48417.29 | 34656.13 |
 
 **fold_3** (test bearing: set2::bearing_1)
-- Systematic bias: OVER-predicts (late warning, dangerous) — mean signed error = +18920.34 min
+- Systematic bias: OVER-predicts (late warning, dangerous) — mean signed error = +19626.12 min
 - Late-prediction rate: 95.3%
-- Channel-specific MAE: channel 1: MAE=20353.97
+- Channel-specific MAE: channel 1: MAE=19648.19
 - Largest residuals (top 10):
 
   | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |
   |---------|---------|-----------|-----------:|---------------:|-------------:|
-  | set2::bearing_1 | 1 | 2004-02-19 05:42:39 | 20.00 | -84217.31 | 84237.31 |
-  | set2::bearing_1 | 1 | 2004-02-19 05:32:39 | 30.00 | -68173.54 | 68203.54 |
-  | set2::bearing_1 | 1 | 2004-02-19 06:02:39 | 0.00 | -65692.29 | 65692.29 |
-  | set2::bearing_1 | 1 | 2004-02-19 05:52:39 | 10.00 | -56961.22 | 56971.22 |
-  | set2::bearing_1 | 1 | 2004-02-19 05:22:39 | 40.00 | -56054.08 | 56094.08 |
-  | set2::bearing_1 | 1 | 2004-02-19 05:12:39 | 50.00 | -39159.02 | 39209.02 |
   | set2::bearing_1 | 1 | 2004-02-16 07:12:39 | 4250.00 | 30885.48 | 26635.48 |
   | set2::bearing_1 | 1 | 2004-02-15 20:02:39 | 4920.00 | 31504.25 | 26584.25 |
   | set2::bearing_1 | 1 | 2004-02-15 04:52:39 | 5830.00 | 32395.46 | 26565.46 |
   | set2::bearing_1 | 1 | 2004-02-15 19:42:39 | 4940.00 | 31279.24 | 26339.24 |
+  | set2::bearing_1 | 1 | 2004-02-15 09:42:39 | 5540.00 | 31502.28 | 25962.28 |
+  | set2::bearing_1 | 1 | 2004-02-15 17:22:39 | 5080.00 | 30855.68 | 25775.68 |
+  | set2::bearing_1 | 1 | 2004-02-16 09:42:39 | 4100.00 | 29834.50 | 25734.50 |
+  | set2::bearing_1 | 1 | 2004-02-15 20:22:39 | 4900.00 | 30631.64 | 25731.64 |
+  | set2::bearing_1 | 1 | 2004-02-16 19:22:39 | 3520.00 | 29185.69 | 25665.69 |
+  | set2::bearing_1 | 1 | 2004-02-15 21:52:39 | 4810.00 | 30418.31 | 25608.31 |
 
 **fold_4** (test bearing: set3::bearing_3)
-- Systematic bias: UNDER-predicts (early warning, conservative) — mean signed error = -23750.11 min
+- Systematic bias: UNDER-predicts (early warning, conservative) — mean signed error = -23671.51 min
 - Late-prediction rate: 11.1%
-- Channel-specific MAE: channel 3: MAE=24620.49
+- Channel-specific MAE: channel 3: MAE=24541.89
 - Largest residuals (top 10):
 
   | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |
@@ -404,9 +404,9 @@
   | set1::bearing_3 | 6 | 2003-10-23 07:24:13 | 48495.72 | 10007.14 | 38488.58 |
 
 **fold_2** (test bearing: set1::bearing_4)
-- Systematic bias: UNDER-predicts (early warning, conservative) — mean signed error = -1221.45 min
+- Systematic bias: UNDER-predicts (early warning, conservative) — mean signed error = -1213.37 min
 - Late-prediction rate: 42.5%
-- Channel-specific MAE: channel 7: MAE=7714.71, channel 8: MAE=7464.43
+- Channel-specific MAE: channel 7: MAE=7705.14, channel 8: MAE=7457.84
 - Largest residuals (top 10):
 
   | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |
@@ -423,9 +423,9 @@
   | set1::bearing_4 | 7 | 2003-11-01 09:41:44 | 35398.20 | 10229.69 | 25168.51 |
 
 **fold_3** (test bearing: set2::bearing_1)
-- Systematic bias: OVER-predicts (late warning, dangerous) — mean signed error = +11516.05 min
+- Systematic bias: OVER-predicts (late warning, dangerous) — mean signed error = +11546.93 min
 - Late-prediction rate: 84.0%
-- Channel-specific MAE: channel 1: MAE=11903.00
+- Channel-specific MAE: channel 1: MAE=11872.12
 - Largest residuals (top 10):
 
   | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |
@@ -442,9 +442,9 @@
   | set2::bearing_1 | 1 | 2004-02-15 17:42:39 | 5060.00 | 28522.95 | 23462.95 |
 
 **fold_4** (test bearing: set3::bearing_3)
-- Systematic bias: UNDER-predicts (early warning, conservative) — mean signed error = -4804.66 min
+- Systematic bias: UNDER-predicts (early warning, conservative) — mean signed error = -4803.68 min
 - Late-prediction rate: 43.9%
-- Channel-specific MAE: channel 3: MAE=15304.74
+- Channel-specific MAE: channel 3: MAE=15303.76
 - Largest residuals (top 10):
 
   | unit_id | channel | timestamp | actual RUL | predicted RUL | abs residual |

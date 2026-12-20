@@ -1,55 +1,72 @@
-# Phase 6 — Model Selection Report
+# Phase 6 — Model Selection Report (ED-007)
 
-## Model Promotion Criteria (architecture §7b)
+Rules: `docs/preregistration/ED-007.md`, fixed and approved before this run. They were written with the models' earlier results known, so this is not a blind test.
 
-### mean → median
-**Outcome:** REJECTED
+## Scores by rig run
 
-- Rule 1 FAIL: does not beat mean on every fold
-- Rule 2 PASS: mean MAE improved by 389.81 min (>= margin 30.0)
-- Rule 3 PASS: complexity justified (improvement=389.81 min, near-failure improvement=2815.30 min)
-- Rule 4 FAIL: overfitting flagged on at least one fold (ratio threshold 0.85)
-- Rule 5 PASS: reproducible by construction (seeded, deterministic pipeline)
+Folds that test bearings from the same run are averaged into one value.
 
-### median → linear
-**Outcome:** REJECTED
+| Model | Run | Near-failure MAE (min) | Late-prediction rate | Whole-life MAE (min) |
+|---|---|---:|---:|---:|
+| mean | set1 | 24,453.75 | 71.6% | 13,529.84 |
+| mean | set2 | 23,924.11 | 100.0% | 19,739.11 |
+| mean | set3 | 16,896.98 | 27.2% | 19,368.12 |
+| mean | **average** | 21,758.28 | 66.3% | 17,545.69 |
+| median | set1 | 21,921.13 | 60.8% | 12,718.09 |
+| median | set2 | 21,843.97 | 100.0% | 17,658.97 |
+| median | set3 | 12,781.17 | 20.7% | 21,512.53 |
+| median | **average** | 18,848.75 | 60.5% | 17,296.53 |
+| linear | set1 | 55,752.67 | 61.6% | 13,663.02 |
+| linear | set2 | 7,023.70 | 95.3% | 19,648.19 |
+| linear | set3 | 5,501.37 | 11.1% | 24,541.89 |
+| linear | **average** | 22,759.24 | 56.0% | 19,284.37 |
+| random_forest | set1 | 874.06 | 27.3% | 12,182.99 |
+| random_forest | set2 | 875.07 | 79.8% | 11,906.15 |
+| random_forest | set3 | 210.03 | 40.8% | 15,457.35 |
+| random_forest | **average** | 653.06 | 49.3% | 13,182.16 |
+| xgboost | set1 | 2,204.52 | 26.9% | 11,425.96 |
+| xgboost | set2 | 1,223.52 | 84.0% | 11,872.12 |
+| xgboost | set3 | 1,269.91 | 43.9% | 15,303.76 |
+| xgboost | **average** | 1,565.98 | 51.6% | 12,867.28 |
 
-- Rule 1 FAIL: does not beat median on every fold
-- Rule 2 FAIL: mean MAE improvement -2045.72 min < margin 30.0
-- Rule 3 FAIL: complexity not justified (improvement=-2045.72 min < margin*multiplier=45.00, near-failure improvement=-14542.75 min <= 0)
-- Rule 4 FAIL: overfitting flagged on at least one fold (ratio threshold 0.85)
-- Rule 5 PASS: reproducible by construction (seeded, deterministic pipeline)
+## Gates
 
-### linear → random_forest
-**Outcome:** REJECTED
+### linear: FAIL
 
-- Rule 1 FAIL: does not beat linear on every fold
-- Rule 2 PASS: mean MAE improved by 5265.27 min (>= margin 30.0)
-- Rule 3 PASS: complexity justified (improvement=5265.27 min, near-failure improvement=33451.29 min)
-- Rule 4 FAIL: overfitting flagged on at least one fold (ratio threshold 0.85)
-- Rule 5 PASS: reproducible by construction (seeded, deterministic pipeline)
+- G1 FAIL: near-failure MAE not lower than the baseline: set1 vs mean, set1 vs median
+- G2 FAIL: late-prediction rate above 50%: set1 (61.6%), set2 (95.3%)
+- G3 FAIL: whole-life MAE 19,284.37 min vs 17,545.69 min for mean
 
-### random_forest → xgboost
-**Outcome:** REJECTED
+### random_forest: FAIL
 
-- Rule 1 FAIL: does not beat random_forest on every fold
-- Rule 2 PASS: mean MAE improved by 415.43 min (>= margin 30.0)
-- Rule 3 PASS: complexity justified (improvement=415.43 min, near-failure improvement=-1077.54 min)
-- Rule 4 FAIL: overfitting flagged on at least one fold (ratio threshold 0.85)
-- Rule 5 PASS: reproducible by construction (seeded, deterministic pipeline)
+- G1 PASS: near-failure MAE lower than mean and median in every run
+- G2 FAIL: late-prediction rate above 50%: set2 (79.8%)
+- G3 PASS: whole-life MAE 13,182.16 min vs 17,545.69 min for mean
 
----
+### xgboost: FAIL
 
-## Best Model Selection Hierarchy (architecture §8.3)
+- G1 PASS: near-failure MAE lower than mean and median in every run
+- G2 FAIL: late-prediction rate above 50%: set2 (84.0%)
+- G3 PASS: whole-life MAE 12,867.28 min vs 17,545.69 min for mean
 
-- HARD GATE FAIL: linear excluded (beats_mean=False, beats_median=False, promoted=False)
-- HARD GATE FAIL: random_forest excluded (beats_mean=False, beats_median=False, promoted=False)
-- HARD GATE FAIL: xgboost excluded (beats_mean=False, beats_median=False, promoted=False)
-- HARD GATES: no non-baseline candidate beat BOTH naive baselines on EVERY fold while also satisfying its own §7b promotion criteria. Applying the demotion rule: the ladder-valid frontier stops at 'mean'. NOTE: this is NOT necessarily evidence that the features lack degradation signal — check whether the flexible models (random_forest, xgboost) achieved lower MEAN test MAE than the median baseline despite failing the every-fold-beat rule; if so, they lose on some fold(s) rather than all of them, and any training fold with few RTF units risks the overfitting policy flagging it by construction (a flexible learner can more easily interpolate a small number of trajectories). The conservative baseline is retained pending collection of additional trajectories or a fold-by-fold review. See ENGINEERING_DECISIONS.md for the fold-count-specific analysis at the time of the most recent training run.
+## Outcome
 
-**Selected model:** `mean`
-**Resolved at priority:** 0 (demotion_fallback)
-**Hard-gate survivors considered:** []
+- No candidate passed all three gates, so no model is promoted. `mean` stays as the fallback.
+- `mean` itself fails the G2 late-prediction cap of 50%: set1 (71.6%), set2 (100.0%).
+
+**Model promoted:** none
+**Selected model:** `mean` (demotion_fallback)
+
+## Diagnostics (reported, not gates)
+
+- Train/test ratio below 0.85 suggests overfitting.
+- Stability ratio (worst fold MAE / best fold MAE) above 2.0 suggests instability.
+
+| Model | Lowest train/test ratio | Stability ratio | Folds with lower whole-life MAE than both baselines |
+|---|---:|---:|---:|
+| linear | 0.331 | 2.01 | 1 of 4 |
+| random_forest | 0.224 | 1.52 | 3 of 4 |
+| xgboost | 0.192 | 2.02 | 3 of 4 |
 
 ---
 

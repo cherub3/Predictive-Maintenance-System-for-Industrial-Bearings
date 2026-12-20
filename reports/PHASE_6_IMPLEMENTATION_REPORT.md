@@ -1,8 +1,8 @@
 # Phase 6 — Implementation Report
 
 **Status:** COMPLETE ✓
-**Elapsed time:** 99.4s
-**Experiment ID:** exp_ea9a55b12542_seed42
+**Elapsed time:** 95.5s
+**Experiment ID:** exp_ad8f58d22f9b_seed42
 **Selected model:** mean
 
 ---
@@ -42,8 +42,8 @@
 ## Evaluation Workflow
 
 1. Aggregate per-fold summaries (mean MAE, spread, stability ratio) per model, one fold per RTF unit.
-2. Apply the 5-rule promotion gate at every rung of the model progression.
-3. Apply the 5-priority best-model selection hierarchy among hard-gate survivors.
+2. Apply the three ED-007 promotion gates to every candidate, scored by rig run.
+3. Select the lowest near-failure MAE among candidates that pass, or keep the mean baseline.
 4. Refit the selected model type on all RTF data for the deployment artifact.
 5. Compute permutation + native + SHAP feature importance for the evaluated models.
 
@@ -53,9 +53,9 @@
 
 - **mean**: mean MAE=16541.73 min, spread=6209.27 min, stability_ratio=1.46
 - **median**: mean MAE=16151.92 min, spread=8794.43 min, stability_ratio=1.69
-- **linear**: mean MAE=18197.64 min, spread=12386.02 min, stability_ratio=2.01
+- **linear**: mean MAE=17879.03 min, spread=12337.58 min, stability_ratio=2.01
 - **random_forest**: mean MAE=12932.37 min, spread=5258.02 min, stability_ratio=1.52
-- **xgboost**: mean MAE=12516.94 min, spread=7715.17 min, stability_ratio=2.02
+- **xgboost**: mean MAE=12506.95 min, spread=7722.28 min, stability_ratio=2.02
 
 **Selected model:** `mean` (resolved at priority 0: demotion_fallback)
 
@@ -65,12 +65,12 @@
 
 - [✓] `model_predictions.parquet` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_predictions.parquet (151,032 bytes)
 - [✓] `phase6_model_contract.yaml` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\phase6_model_contract.yaml (3,649 bytes)
-- [✓] `evaluation_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\evaluation_report.md (30,153 bytes)
-- [✓] `model_selection_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_selection_report.md (3,277 bytes)
+- [✓] `evaluation_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\evaluation_report.md (30,149 bytes)
+- [✓] `model_selection_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_selection_report.md (2,954 bytes)
 - [✓] `feature_importance_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\feature_importance_report.md (6,422 bytes)
-- [✓] `experiment_log.json` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\experiment_log.json (13,158 bytes)
-- [✓] `model_manifest.json` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_manifest.json (2,005 bytes)
-- [✓] `model_validation_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_validation_report.md (1,536 bytes)
+- [✓] `experiment_log.json` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\experiment_log.json (16,397 bytes)
+- [✓] `model_manifest.json` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_manifest.json (2,008 bytes)
+- [✓] `model_validation_report.md` — D:\Projects\Honeywell DS Project\Bearing Remaining-Useful-Life Prediction & Maintenance Decision System\reports\model_validation_report.md (1,339 bytes)
 
 ---
 
@@ -82,7 +82,7 @@
 - [FATAL] ✓ phase5_contract_entry_gate: Phase 5 contract validated on entry ✓
 - [FATAL] ✓ unit_disjointness_and_preprocessing_scope: No bearing appears in both train and test roles for any model/fold ✓
 - [FATAL] ✓ prediction_validity: All predictions are non-NaN and non-negative ✓
-- [FATAL] ✓ selected_model_beats_baselines: Selected model is itself the baseline 'mean' (demotion-fallback outcome, resolved_by=demotion_fallback) — no non-baseline candidate individually cleared the §7b promotion ladder on this dataset. This is a documented, honest outcome, not a beat-baseline violation.
+- [FATAL] ✓ selected_model_passed_promotion_gates: No candidate passed the ED-007 gates; fallback 'mean' kept ✓
 - [FATAL] ✓ contract_schema_matches_artifact: Contract prediction_schema matches registered feature columns ✓
 - [FATAL] ✓ experiment_governance_fields: Experiment record has seed + config fingerprint ✓
 - [WARNING] ✓ rmse_mae_gap_check: No large RMSE/MAE gap detected ✓

@@ -71,7 +71,7 @@ performance_context:
 producer:
   config_fingerprint: d180986dfcd28c380863646bbd33d158e52acf84c1d0f108dd2e1c62c1258cb7
   experiment_id: dec_d180986dfcd2_rv10
-  git_commit: c34245b
+  git_commit: 4b67bf2
   module: decision_engine
   phase: '7'
   rule_version: '1.0'
@@ -82,8 +82,8 @@ statistical_limitations:
   n_rtf_units: 4
   probability_estimates: false
 upstream_lineage:
-  phase6_config_fingerprint: ea9a55b12542462801efe6f67b33bbd119df0e48805516be827653dec355305e
-  phase6_experiment_id: exp_ea9a55b12542_seed42
-  phase6_model_fingerprint: ceb5f7e9d41ce607e0322a6ce1c184d4a51af4f64557e97671b30e80f4c32a84
+  phase6_config_fingerprint: ad8f58d22f9b774679b8257c7180d6b48eee7144cb2d0d5b265ef684b9c6bc93
+  phase6_experiment_id: exp_ad8f58d22f9b_seed42
+  phase6_model_fingerprint: 4782079a6e008fbc891e4f7c2b09f71a2c88103ce090e38e214802bccf8bd28e
   phase6_model_type: mean
   phase6_n2_caveat: true

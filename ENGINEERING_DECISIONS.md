@@ -12,8 +12,6 @@ them, and their consequences. Newest entries first.
 **Files:** `src/data_validation/validator.py`, `src/data_validation/exclusions.py`,
 `src/rul_target/main.py`, `config/config.yaml`
 
-(ED-007 is reserved for the pre-registration of the new promotion rules.)
-
 ### Problem
 
 The last two Set 2 recordings were made after the sensors went silent: their loudest
@@ -48,6 +46,49 @@ Set 2 bearing 1 now ends at 2004-02-19 06:02:39, a life of 9,810 minutes (6.81 d
 
 No model clears the promotion gate, so `mean` is still selected. Full comparison:
 `reports/audit_dec_2026/dead_sensor_before_after.md`.
+
+---
+
+## ED-007 — Pre-registered promotion rules: no model promoted
+
+**Date:** 2026-12-20
+**Area:** Phase 6 — Model Development
+**Files:** `docs/preregistration/ED-007.md`, `src/model_dev/model_selection.py`, `config/config.yaml`
+
+### Problem
+
+The five-rule ladder judged models on whole-life MAE and ignored the direction of the
+error. It kept a `mean` baseline that is late 67.6% of the time.
+
+### Decision
+
+Three gates, fixed and approved before the run: near-failure MAE better than both
+baselines in every rig run, late-prediction rate at most 50% in every rig run, and
+whole-life MAE no worse than `mean`. Folds 1 and 2 share the Set 1 run and count once.
+The models' earlier results were known when the rules were written, so this was not a
+blind test.
+
+### Outcome
+
+Run once on 2026-12-20 (`reports/model_selection_report_ED-007.md`).
+**No model was promoted.**
+
+| Model | G1 near failure | G2 late cap | G3 whole life |
+|---|---|---|---|
+| linear | FAIL | FAIL (Set 1 61.6%, Set 2 95.3%) | FAIL |
+| Random Forest | PASS | FAIL (Set 2 79.8%) | PASS |
+| XGBoost | PASS | FAIL (Set 2 84.0%) | PASS |
+
+`mean` stays as the fallback. It fails the G2 cap itself (Set 1 71.6%, Set 2 100.0%).
+No threshold was changed after the run.
+
+### Consequence
+
+- Predictions are now floored at 0 before scoring. This changes linear (mean MAE
+  18,197.64 to 17,879.03) and XGBoost (12,516.94 to 12,506.95), and no gate result.
+- Recommendations are unchanged except for their experiment ID.
+- Warning lead times and false alarms were to be reported only for a promoted model,
+  so they are not measured.
 
 ---
 

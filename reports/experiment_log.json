@@ -460,5 +460,119 @@
         }
       }
     }
+  },
+  {
+    "experiment_id": "exp_ad8f58d22f9b_seed42",
+    "config_fingerprint": "ad8f58d22f9b774679b8257c7180d6b48eee7144cb2d0d5b265ef684b9c6bc93",
+    "random_seed": 42,
+    "git_commit": "4b67bf2",
+    "upstream_dataset_version": "1.0",
+    "upstream_dataset_fingerprint": "a2277f14de03babc16c5aecde6a2b366ee117b3b45100b96c8b7a2b1f4f345bf",
+    "evaluation_summary": {
+      "mean": {
+        "mean_mae": 16541.728484277304,
+        "mae_spread": 6209.270627643897,
+        "stability_ratio": 1.458931552117147
+      },
+      "median": {
+        "mean_mae": 16151.918612678133,
+        "mae_spread": 8794.433665307457,
+        "stability_ratio": 1.6914900520401974
+      },
+      "linear": {
+        "mean_mae": 17879.031297019337,
+        "mae_spread": 12337.581306339178,
+        "stability_ratio": 2.010919771301588
+      },
+      "random_forest": {
+        "mean_mae": 12932.368282414674,
+        "mae_spread": 5258.021277507423,
+        "stability_ratio": 1.5155261171951377
+      },
+      "xgboost": {
+        "mean_mae": 12506.950535128128,
+        "mae_spread": 7722.275502130327,
+        "stability_ratio": 2.0185698628301356
+      }
+    },
+    "selected_model": "mean",
+    "hyperparameter_search": {
+      "random_forest": {
+        "fold_1": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_2": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_3": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        },
+        "fold_4": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 8,
+            "min_samples_leaf": 5
+          }
+        }
+      },
+      "xgboost": {
+        "fold_1": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_2": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_3": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        },
+        "fold_4": {
+          "enabled": false,
+          "selected_params": {
+            "n_estimators": 200,
+            "max_depth": 4,
+            "learning_rate": 0.05,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8
+          }
+        }
+      }
+    }
   }
 ]

@@ -4,7 +4,7 @@
 **Config Fingerprint:** `d180986dfcd28c380863646bbd33d158e52acf84c1d0f108dd2e1c62c1258cb7`
 **Rule Version:** `1.0`
 **Phase 6 Model Type:** `mean`
-**Phase 6 Experiment:** `exp_ea9a55b12542_seed42`
+**Phase 6 Experiment:** `exp_ad8f58d22f9b_seed42`
 
 ---
 
