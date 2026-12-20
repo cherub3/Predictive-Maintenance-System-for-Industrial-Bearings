@@ -6,6 +6,10 @@ the messy, real, chronological story: what we got wrong, what we found, what we
 fixed, and why the final answer is more honest (and more interesting) than the
 first one.*
 
+> **December 2026 update:** two dead Set 2 recordings have since been excluded
+> (`ENGINEERING_DECISIONS.md` ED-008). Current results are in the README; the
+> figures below are the ones we had at the time.
+
 ---
 
 ## Where this started
@@ -114,7 +118,7 @@ With four RTF units instead of two, LOBO CV now runs four folds. The honest
 result (`ENGINEERING_DECISIONS.md` ED-006):
 
 - **XGBoost's advantage over the baseline widened**, not shrank — ~24% lower
-  mean MAE, up to ~90% lower near-failure MAE in some folds. The signal in the
+  mean MAE, about 90% or more lower near-failure MAE on every fold. The signal in the
   features was real at n=2 and it's still real, more convincingly, at n=4.
 - **The demotion fallback moved one rung more conservative**, from median to
   mean, because median itself now fails to beat mean on the largest fold
@@ -122,7 +126,7 @@ result (`ENGINEERING_DECISIONS.md` ED-006):
   bearing has a different life scale than Set 1's bearings, and the flat
   median generalizes worse to it than the flat mean does.
 - Every model shows extreme negative R² on the shortest fold
-  (`set2::bearing_1`, a ~9.8-day run) — a real, physical outlier trajectory
+  (`set2::bearing_1`, a 6.83-day run) — a real, physical outlier trajectory
   that makes every-fold comparison genuinely hard across three datasets with
   different operating durations.
 

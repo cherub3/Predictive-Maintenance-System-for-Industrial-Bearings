@@ -7,6 +7,7 @@ validate_and_load_manifest is cleared before use so test order cannot matter.
 import hashlib
 
 import pytest
+import yaml
 from streamlit.testing.v1 import AppTest
 from unittest.mock import patch
 
@@ -149,3 +150,23 @@ def test_dashboard_view_opens(persona, page, monkeypatch):
     assert not at.exception, [e.message for e in at.exception]
     assert "Page not found." not in [e.value for e in at.error]
     assert at.title, "page rendered no title"
+
+
+def test_model_diagnostics_shows_the_saved_contract_numbers(monkeypatch):
+    """The headline metrics come from the Phase 6 contract, so a rerun updates them."""
+    def page():
+        import streamlit as st
+        from src.dashboard.views import model_diagnostics
+        st.session_state.selected_bearing_id = None
+        model_diagnostics.render()
+
+    monkeypatch.chdir(PROJECT_ROOT)
+    contract = yaml.safe_load(
+        (PROJECT_ROOT / ARTIFACT_PATHS["model_contract"]).read_text(encoding="utf-8")
+    )
+    at = AppTest.from_function(page, default_timeout=60).run()
+
+    assert not at.exception
+    metrics = {m.label: m.value for m in at.metric}
+    assert metrics["Model Type"] == contract["model"]["type"]
+    assert metrics["Phase 6 MAE"] == f"{contract['performance']['mean_mae_minutes']:.0f} mins"

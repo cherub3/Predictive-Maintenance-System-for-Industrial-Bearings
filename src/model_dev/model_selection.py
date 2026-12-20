@@ -62,7 +62,7 @@ def _fold_near_failure_maes(model_eval: ModelEvaluation) -> Dict[str, float]:
 
 
 def _is_overfit_flagged(model_eval: ModelEvaluation, threshold: float) -> bool:
-    """§10.5: flagged if train/test MAE ratio is below threshold on EITHER fold.
+    """§10.5: flagged if train/test MAE ratio is below threshold on ANY fold.
 
     A NaN ratio (test_mae == 0, i.e. a degenerate perfect-test fold) is treated as
     flagged rather than silently ignored — `NaN < threshold` is False, so without
@@ -85,12 +85,12 @@ def apply_promotion_criteria(
     """Apply the 5-rule promotion gate (architecture §7b) at every rung of the ladder.
 
     Rules, ALL must hold for `promoted=True`:
-      1. Baseline exceeded on both folds (candidate MAE < predecessor MAE, per fold).
+      1. Baseline exceeded on every fold (candidate MAE < predecessor MAE, per fold).
       2. Improvement is meaningful (mean MAE improvement >= equivalence_margin_minutes).
       3. Complexity justified (improvement >= margin * complexity_justification_multiplier,
          OR the near-failure MAE improved — evidence the added complexity captures
          degradation structure the simpler model missed).
-      4. No evidence of overfitting (§10.5 ratio check on both folds).
+      4. No evidence of overfitting (§10.5 ratio check on every fold).
       5. Reproducible (structural guarantee — deterministic seeded pipeline; always True).
 
     Args:
@@ -119,7 +119,7 @@ def apply_promotion_criteria(
         reasons: List[str] = []
         passed_all = True
 
-        # Rule 1: baseline exceeded on both folds
+        # Rule 1: baseline exceeded on every fold
         cand_maes = _fold_maes(candidate)
         pred_maes = _fold_maes(predecessor)
         common_folds = set(cand_maes) & set(pred_maes)
@@ -191,14 +191,14 @@ def select_best_model(
     """Apply the §8.3 Best Model selection hierarchy.
 
     Hard gates (must pass before the hierarchy is consulted):
-      - Beats both naive baselines (mean, median) on both folds.
+      - Beats both naive baselines (mean, median) on every fold.
       - Individually satisfies the §7b promotion criteria vs. its ladder predecessor.
       - Reproducible (structural guarantee).
 
     Hierarchy (applied in strict order, each only consulted if the prior
     criterion leaves more than one candidate "effectively tied"):
       1. Lowest mean MAE.
-      2. Stable performance across both folds (preferred among near-ties).
+      2. Stable performance across folds (preferred among near-ties).
       3. No overfitting evidence.
       4. Simpler model preferred when effectively tied.
       5. More interpretable model as final tiebreak.

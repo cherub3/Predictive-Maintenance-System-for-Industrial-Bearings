@@ -1,4 +1,7 @@
 # DASHBOARD INFORMATION ARCHITECTURE
+
+> **Historical document.** Written when the project used only NASA IMS Set 1, which has two failed bearings. Statements such as "n=2" and "two folds" were correct then. The system now uses four failed bearings from Sets 1-3, with three training bearings per fold. Current results: ../README.md.
+
 (Pre-Phase 8 Dashboard Design)
 
 ## 1. Executive Summary

@@ -70,7 +70,7 @@ def assemble_recommendation(
         priority_score: Integer 1–5 (1 = highest urgency).
         explanation_text: Human-readable justification.
         model_type: Phase 6 model type (propagated from contract).
-        n2_caveat: Whether n=2 caveat applies (always True per Phase 6 contract).
+        n2_caveat: Whether the small-sample caveat applies (always True per Phase 6 contract).
         rule_version: Business rule set version string.
         config_fingerprint: SHA-256 of decision_engine config block.
         experiment_id: Phase 6 experiment ID (upstream traceability).

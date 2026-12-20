@@ -20,13 +20,13 @@ def _format_rul_human(rul_minutes: float) -> str:
     return f"{rul_minutes:.0f} minutes ({hours:.1f} hours / {days:.2f} days)"
 
 
-def _build_model_selection_note(model_type: str) -> str:
+def _build_model_selection_note(model_type: str, n_rtf_units: int) -> str:
     """Return the mandatory model-selection prose note. Architecture §7.8."""
     if model_type in ("mean", "median"):
         return (
             f"Baseline model ('{model_type}') selected via demotion fallback — "
             "no non-baseline candidate individually cleared the Phase 6 promotion "
-            "criteria on this n=2 dataset. This is a constant predictor: "
+            f"criteria on this dataset (n={n_rtf_units} run-to-failure bearings). This is a constant predictor: "
             "predictions reflect training-distribution central tendency, "
             "not feature-driven estimation of the bearing's evolving degradation state."
         )
@@ -41,6 +41,7 @@ def _build_confidence_basis(
     model_type: str,
     n2_caveat: bool,
     near_boundary: bool,
+    n_rtf_units: int,
 ) -> str:
     """Summarise the three-factor confidence derivation."""
     factors = []
@@ -49,7 +50,7 @@ def _build_confidence_basis(
     else:
         factors.append(f"model-type modifier: '{model_type}' → base {confidence_level.value}")
     if n2_caveat:
-        factors.append("n=2 penalty: mandatory downgrade applied")
+        factors.append(f"small-sample penalty (n={n_rtf_units}): mandatory downgrade applied")
     if near_boundary:
         factors.append("boundary proximity: RUL near a decision threshold — additional downgrade applied")
     return "; ".join(factors) if factors else f"confidence level: {confidence_level.value}"
@@ -165,9 +166,9 @@ def generate_explanation(
     Returns:
         Multi-line explanation string.
     """
-    model_note = _build_model_selection_note(model_type)
+    model_note = _build_model_selection_note(model_type, n_rtf_units)
     confidence_basis = _build_confidence_basis(
-        confidence_level, model_type, n2_caveat, near_boundary
+        confidence_level, model_type, n2_caveat, near_boundary, n_rtf_units
     )
     action_rationale = _build_action_rationale(maintenance_action)
     feature_evidence = _build_shap_evidence(model_type, top_features, max_top_features)

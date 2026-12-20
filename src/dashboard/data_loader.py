@@ -13,6 +13,7 @@ ARTIFACT_PATHS = {
     "decision_manifest": os.path.join(REPORTS_DIR, "decision_manifest.json"),
     "decision_contract": os.path.join(REPORTS_DIR, "phase7_decision_contract.yaml"),
     "decision_report": os.path.join(REPORTS_DIR, "decision_report.md"),
+    "model_contract": os.path.join(REPORTS_DIR, "phase6_model_contract.yaml"),
     "split_summary": os.path.join(REPORTS_DIR, "split_summary.md"),
     "recommendations": os.path.join(REPORTS_DIR, "recommendations.parquet"),
     "feature_store": os.path.join(DATA_DIR, "feature_store.parquet"),

@@ -148,7 +148,7 @@ def run_model_validation(
             name="selected_model_beats_baselines",
             passed=len(baseline_failures) == 0,
             severity="FATAL",
-            detail=f"Failures: {baseline_failures}" if baseline_failures else f"{selection_result.selected_model} beats both naive baselines on both folds ✓",
+            detail=f"Failures: {baseline_failures}" if baseline_failures else f"{selection_result.selected_model} beats both naive baselines on every fold ✓",
         ))
 
     # Rule: Model contract schema != registered artifact -> FATAL

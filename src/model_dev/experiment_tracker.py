@@ -2,7 +2,7 @@
 file-based (JSON) experiment log (architecture §14, §16).
 
 Deliberately file-based, not a tracking server — right-sized for a single
-engineer on a two-unit dataset (architecture §14).
+engineer on a four-unit dataset (architecture §14).
 """
 
 import hashlib

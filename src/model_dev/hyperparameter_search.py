@@ -1,9 +1,9 @@
 """Optional, leakage-safe, constrained hyperparameter search (architecture §9).
 
-Disabled by default. With only two RTF units, the outer LOBO loop already
-consumes both — there is no third unit to form a leakage-free inner
-validation set. When enabled, the inner validation slice is carved from the
-EARLY LIFE of the TRAINING bearing only (past-only), so it never touches the
+Disabled by default. With only four RTF units (two of them from the same rig
+run), holding out another unit for tuning would leave too few to train on.
+When enabled, the inner validation slice is carved from the
+EARLY LIFE of the TRAINING bearings only (past-only), so it never touches the
 held-out test bearing. This is strictly weaker evidence than the untuned
 default and is reported as such.
 """

@@ -71,7 +71,7 @@ performance_context:
 producer:
   config_fingerprint: d180986dfcd28c380863646bbd33d158e52acf84c1d0f108dd2e1c62c1258cb7
   experiment_id: dec_d180986dfcd2_rv10
-  git_commit: a9f32ff
+  git_commit: c34245b
   module: decision_engine
   phase: '7'
   rule_version: '1.0'

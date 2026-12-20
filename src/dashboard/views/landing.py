@@ -23,7 +23,7 @@ def render():
     st.divider()
     st.header("Executive Summary & Selected Model")
     
-    st.info("**Selected Production Model: Mean Baseline**\n\nUnder Leave-One-Bearing-Out cross-validation across all 3 datasets ($n=4$ run-to-failure units), XGBoost actually **beats** the mean baseline (~24% lower mean MAE, up to ~90% lower near-failure MAE in some folds) but cannot be promoted: model performance varies across datasets with different life scales, so no candidate beats every rival on every fold — not even the median baseline, which now loses to mean on the largest fold. The **Mean Baseline** is retained as the conservative, statistically honest production choice pending further review. As a result, predicted Remaining Useful Life (RUL) outputs are conservative constants rather than dynamic curves. See Model Diagnostics for the full analysis.")
+    st.info("**Selected Production Model: Mean Baseline**\n\nUnder Leave-One-Bearing-Out cross-validation across all 3 datasets ($n=4$ run-to-failure units), XGBoost actually **beats** the mean baseline (~24% lower mean MAE, at least ~90% lower near-failure MAE on every fold) but cannot be promoted: model performance varies across datasets with different life scales, so no candidate beats every rival on every fold — not even the median baseline, which now loses to mean on the largest fold. The **Mean Baseline** is retained as the conservative, statistically honest production choice pending further review. As a result, predicted Remaining Useful Life (RUL) outputs are conservative constants rather than dynamic curves. See Model Diagnostics for the full analysis.")
     
     # Load recommendations to compute risk profile
     df = load_recommendations()

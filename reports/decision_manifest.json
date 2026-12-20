@@ -4,7 +4,7 @@
   "experiment_id": "dec_d180986dfcd2_rv10",
   "config_fingerprint": "d180986dfcd28c380863646bbd33d158e52acf84c1d0f108dd2e1c62c1258cb7",
   "rule_version": "1.0",
-  "git_commit": "a9f32ff",
+  "git_commit": "c34245b",
   "environment": {
     "pandas": "2.3.3",
     "numpy": "2.4.6",
@@ -40,16 +40,16 @@
     "model_selection_outcome": "demotion_fallback",
     "confidence_basis": "categorical_only_n2_insufficient_for_probabilities"
   },
-  "produced_at": "2026-12-20T13:41:03.483115+00:00",
+  "produced_at": "2026-12-20T13:43:37.464628+00:00",
   "artifacts": [
     {
       "path": "reports/recommendations.parquet",
-      "sha256": "4f902e6e6200e4b634eabd46b73da6ee120a6a95f191e6a6653cfbb558f1c092",
+      "sha256": "ce3caabb132357b814192986dd4ca9c73cc32c3ecfff087ca103c41db2b6ae11",
       "missing": false
     },
     {
       "path": "reports/phase7_decision_contract.yaml",
-      "sha256": "036534d73ef171e96ce5c6e823af5c27d5bf2aa57508c45a0301a3b067057b48",
+      "sha256": "bedb39e34003a371f2605187ed205568e5bca989c257fa036fa22d585319dd0e",
       "missing": false
     },
     {

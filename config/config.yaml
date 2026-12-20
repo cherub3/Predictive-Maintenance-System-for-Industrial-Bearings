@@ -236,8 +236,8 @@ decision_engine:
   #     the fault progresses to the HIGH/CRITICAL region.
   #     Source: F7 Reliability P-F interval guide (as above).
   #
-  # With median-baseline predictions (~14,726 min), these thresholds produce
-  # MEDIUM risk → SCHEDULE_MAINTENANCE, which is the expected demonstration output.
+  # With the current mean-baseline predictions (17,617 to 25,047 min, see
+  # reports/decision_report.md), these thresholds produce MEDIUM or LOW risk only.
   #
   # Ordering constraint enforced at runtime: critical < high < medium < low
   # Pipeline raises FATAL if any value is null (architecture §9d, DV1).
@@ -268,8 +268,8 @@ decision_engine:
     # above, this is a data-consistency diagnostic (are the two channels on
     # the same bearing agreeing?), not a maintenance-lead-time decision, so
     # no external reliability-engineering standard directly applies. Current
-    # value is grounded internally instead: ~43% of the Phase 6 mean MAE
-    # (11,530 min) — i.e. a channel disagreement of this size is comparable
+    # value is grounded internally instead: ~30% of the Phase 6 mean MAE
+    # (16,542 min) — i.e. a channel disagreement of this size is comparable
     # to the model's own baseline error budget, a reasonable (but still
     # unvalidated) signal that the disagreement reflects real sensor/asset
     # inconsistency rather than ordinary prediction noise.
@@ -358,7 +358,7 @@ model_dev:
     lightgbm: false            # intentionally excluded — architecture §8.2
     catboost: false            # intentionally excluded — architecture §8.2
 
-  # Fixed, documented, sensible defaults (architecture §9 — no tuning on n=2 by default)
+  # Fixed, documented, sensible defaults (architecture §9 — no tuning at this sample size)
   model_params:
     random_forest:
       n_estimators: 200
@@ -404,10 +404,9 @@ model_dev:
 
   # Operationalizes architecture §10.5 Overfitting Policy
   #
-  # NOTE (n=1 training-fold recalibration): under Leave-One-Bearing-Out with only
-  # two run-to-failure units, each fold trains on a SINGLE bearing. Any flexible
-  # learner can nearly interpolate one trajectory, driving train_mae toward 0 and
-  # the train/test ratio toward 0. The ratio is therefore a conservative diagnostic,
+  # NOTE: under Leave-One-Bearing-Out with four run-to-failure units, each fold
+  # trains on THREE bearings. A flexible learner can still fit so few trajectories
+  # closely, pushing train_mae and the train/test ratio down. The ratio is therefore a conservative diagnostic,
   # not a discriminating gate, for this fold structure. The binding promotion
   # constraint is the "beat both naive baselines on EVERY fold" rule (see
   # model_selection.py) — a model that wins on one bearing but loses on the other
