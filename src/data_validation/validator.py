@@ -423,7 +423,7 @@ def main() -> None:
     parquet_path = processed_dir / "metadata.parquet"
     if not parquet_path.exists():
         logger.error("Phase 1 metadata.parquet missing. Run Phase 1 first.")
-        return
+        raise FileNotFoundError(f"{parquet_path} missing. Run Phase 1 first.")
 
     try:
         logger.info("Loading Phase 1 metadata...")

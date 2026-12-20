@@ -21,6 +21,7 @@ def config():
     return load_config(DEFAULT_CONFIG_PATH)
 
 
+@pytest.mark.needs_ingested_data
 def test_metadata_parquet_exists_and_valid(config):
     """Assert that the metadata.parquet is present and structurally correct."""
     processed_dir = Path(config["paths"]["processed_data_dir"])
@@ -56,6 +57,7 @@ def test_metadata_parquet_exists_and_valid(config):
         )
 
 
+@pytest.mark.needs_ingested_data
 def test_metadata_duckdb_integrity(config):
     """Verify that metadata.duckdb matches the parquet dataset records."""
     processed_dir = Path(config["paths"]["processed_data_dir"])
@@ -81,6 +83,7 @@ def test_metadata_duckdb_integrity(config):
         con.close()
 
 
+@pytest.mark.needs_ingested_data
 def test_metadata_chronological_ordering_within_each_dataset(config):
     """Ensure metadata records are strictly chronological within each dataset.
 

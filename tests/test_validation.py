@@ -24,6 +24,7 @@ def config():
     return load_config(DEFAULT_CONFIG_PATH)
 
 
+@pytest.mark.needs_ingested_data
 def test_validator_initialization_and_chronology(config):
     """Test that the validator initializes and runs basic chronology logic."""
     processed_dir = Path(config["paths"]["processed_data_dir"])
