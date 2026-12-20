@@ -5,12 +5,16 @@ them, and their consequences. Newest entries first.
 
 ---
 
-## ED-008 — Dead-sensor recordings excluded before labelling
+## ED-009 — Dead-sensor recordings excluded before labelling
 
 **Date:** 2026-12-20
 **Area:** Phase 2 — Data Validation; Phase 5 — RUL Target
 **Files:** `src/data_validation/validator.py`, `src/data_validation/exclusions.py`,
 `src/rul_target/main.py`, `config/config.yaml`
+
+(First recorded as ED-008. Renumbered on 2026-12-20 because ED-008 is now the
+pre-registration in `docs/preregistration/ED-008.md`. Earlier commit messages use the
+old number.)
 
 ### Problem
 
@@ -148,7 +152,7 @@ long Set 1 trajectories are smaller and less representative).
 
 > **Correction (2026-12-20):** this entry originally gave the Set 2 run as ~9.8
 > days. The labels from that run give 9,830 minutes = 6.83 days. The numbers above
-> are from the 2026-08-01 run; ED-008 has the current ones.
+> are from the 2026-08-01 run; ED-009 has the current ones.
 
 ### Decision
 
@@ -242,7 +246,7 @@ region that Phase 6 (per ED-004) most needs additional data to resolve.
 
 ## ED-004 — Overfitting-gate diagnosis and the "no signal" reframing
 
-> **Historical entry:** describes the Set 1-only project (two failed bearings, one training bearing per fold). The current setup has four and three; see ED-006 and ED-008.
+> **Historical entry:** describes the Set 1-only project (two failed bearings, one training bearing per fold). The current setup has four and three; see ED-006 and ED-009.
 
 **Date:** 2026-07-30
 **Area:** Phase 6 — Model Development & Selection
@@ -378,7 +382,7 @@ performance (see ED-004).
 
 ## ED-001 — Leave-One-Bearing-Out cross-validation
 
-> **Historical entry:** describes the Set 1-only project (two failed bearings, one training bearing per fold). The current setup has four and three; see ED-006 and ED-008.
+> **Historical entry:** describes the Set 1-only project (two failed bearings, one training bearing per fold). The current setup has four and three; see ED-006 and ED-009.
 
 **Date:** (Phase 5, pre-existing)
 **Area:** Phase 5 — RUL Target & Leakage Prevention

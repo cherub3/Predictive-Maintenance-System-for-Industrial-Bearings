@@ -7,7 +7,7 @@ fixed, and why the final answer is more honest (and more interesting) than the
 first one.*
 
 > **December 2026 update:** two dead Set 2 recordings have since been excluded
-> (`ENGINEERING_DECISIONS.md` ED-008). Current results are in the README; the
+> (`ENGINEERING_DECISIONS.md` ED-009). Current results are in the README; the
 > figures below are the ones we had at the time.
 
 ---
